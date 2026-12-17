@@ -1,0 +1,96 @@
+# Portada en ES / CA / EN, basada en el HTML de Alex y ampliada
+METEO='https://www.meteo.cat/prediccio/municipal/080155'
+PH={'/visitar/':'pont-petroli.webp','/playas/':'platja-pont-petroli.webp','/comer-y-beber/':'rambla-32.webp','/dormir/':'hotel-marina.webp','/tiendas-y-mercados/':'mercat-maignon-antic.webp','/agenda/':'crema-dimoni-2006.webp','/naturaleza/':'murtra-panoramica.webp','/moverse/':'tren-santa-madrona.webp','/salud/':'hospital-muntanya.webp','/cultura/':'zorrilla.webp','/vivir-en-badalona/':'ajuntament.webp','/deportes/':'olimpic.webp','/historia/':'mosaic-dofins.webp','/barrios/':'dalt-vila-2026.webp','/blog/':'barques.webp','/el-tiempo/':'matinada.webp'}
+EXP_ES=[('ver','Qué ver','Baetulo, Dalt de la Vila, el Pont del Petroli y la Murtra.','/visitar/'),('playa','Playas','Diez playas urbanas, de la Mora a la Barca Maria.','/playas/'),
+('comer','Comer y beber','Restaurantes, chiringuitos y el pulpo a la badalonina.','/comer-y-beber/'),('dormir','Dormir','Hoteles y hostales junto al mar.','/dormir/'),
+('tienda','Compras','Seis mercados, la calle de Mar y el tornemi.','/tiendas-y-mercados/'),('agenda','Agenda','Festes de Maig, Cremada del Dimoni y Reyes por mar.','/agenda/'),
+('pino','Naturaleza','Serralada de Marina, parques y fondos marinos.','/naturaleza/'),('bus','Transporte','Metro L2 y L10, Rodalies R1, tranvía y bus.','/moverse/'),
+('salud','Salud y farmacias','Can Ruti, CAP y farmacia de guardia.','/salud/'),('info','Cultura','Museo, teatros, bibliotecas y cultura popular.','/cultura/'),
+('casa','Vivir aquí','Trámites, escuelas, barrios y servicios.','/vivir-en-badalona/'),('bola','Deportes','La Penya, el Palau Olímpic y el mar.','/deportes/'),
+('historia','Historia','De los íberos a la capital del baloncesto.','/historia/'),('dir','Barrios','6 distritos y 34 barrios.','/barrios/'),('agenda','Blog','Historias, planes y consejos.','/blog/'),('playa','El tiempo','Previsión, mar y sol.','/el-tiempo/')]
+EXP_CA=[('ver','Què veure','Baetulo, Dalt de la Vila, el Pont del Petroli i la Murtra.','/visitar/'),('playa','Platges','Deu platges urbanes, de la Mora a la Barca Maria.','/playas/'),
+('comer','Menjar i beure','Restaurants, xiringuitos i el pop a la badalonina.','/comer-y-beber/'),('dormir','Dormir','Hotels i hostals vora el mar.','/dormir/'),
+('tienda','Compres','Sis mercats, el carrer de Mar i el tornemi.','/tiendas-y-mercados/'),('agenda','Agenda','Festes de Maig, Cremada del Dimoni i Reis per mar.','/agenda/'),
+('pino','Natura','Serralada de Marina, parcs i fons marins.','/naturaleza/'),('bus','Transport','Metro L2 i L10, Rodalies R1, tramvia i bus.','/moverse/'),
+('salud','Salut i farmàcies','Can Ruti, CAP i farmàcia de guàrdia.','/salud/'),('info','Cultura','Museu, teatres, biblioteques i cultura popular.','/cultura/'),
+('casa','Viure-hi','Tràmits, escoles, barris i serveis.','/vivir-en-badalona/'),('bola','Esports','La Penya, el Palau Olímpic i el mar.','/deportes/'),
+('historia','Història','Dels ibers a la capital del bàsquet.','/historia/'),('dir','Barris','6 districtes i 34 barris.','/barrios/'),('agenda','Blog','Històries, plans i consells.','/blog/'),('playa','El temps','Previsió, mar i sol.','/el-tiempo/')]
+EXP_EN=[('ver','What to see','Roman Baetulo, the old town, Pont del Petroli and La Murtra.','/visitar/'),('playa','Beaches','Ten city beaches, from La Mora to Barca Maria.','/playas/'),
+('comer','Food & drink','Restaurants, beach bars and Badalona-style octopus.','/comer-y-beber/'),('dormir','Where to stay','Hotels and guesthouses by the sea.','/dormir/'),
+('tienda','Shopping','Six markets, Carrer de Mar and local bakeries.','/tiendas-y-mercados/'),('agenda','What’s on','May festival, the Devil burning and the Three Kings by sea.','/agenda/'),
+('pino','Nature','Serralada de Marina hills, parks and the sea bed.','/naturaleza/'),('bus','Getting around','Metro L2 and L10, R1 trains, tram and bus.','/moverse/'),
+('salud','Health','Hospitals, clinics and pharmacies on duty.','/salud/'),('info','Culture','Museum, theatres, libraries and folk culture.','/cultura/'),
+('casa','Living here','Paperwork, schools, districts and services.','/vivir-en-badalona/'),('bola','Sport','Joventut basketball, the Olympic arena and the sea.','/deportes/'),
+('historia','History','From the Iberians to Europe’s basketball capital.','/historia/'),('dir','Districts','6 districts and 34 neighbourhoods.','/barrios/'),('agenda','Blog','Stories, plans and tips.','/blog/'),('playa','Weather','Forecast, sea and sun.','/el-tiempo/')]
+RUTAS={'es':('Guía de paseo','Tres paseos por Badalona',[('Junto al mar','Empieza en la Rambla y baja a la playa dels Pescadors. Sigue el paseo hacia el sur hasta el Pont del Petroli y el mico.',[('La Rambla','/visitar/#mar'),('Els Pescadors','/playas/els-pescadors/'),('Pont del Petroli','/visitar/#mar')]),
+ ('Badalona romana','Descubre las termas de Baetulo en el museo y recorre las calles de Dalt de la Vila hasta Santa Maria.',[('Baetulo','/visitar/#romana'),('Dalt de la Vila','/visitar/#dalt'),('Ruta completa','/blog/baetulo-ruta-romana/')]),
+ ('En familia','Jardines de Can Solei i Ca l’Arnús, una playa tranquila junto al puerto y actividades familiares de la agenda.',[('Can Solei','/visitar/#parques'),('Platja del Coco','/playas/el-coco/'),('Agenda','/agenda/')])]),
+'ca':('Guia de passeig','Tres passejades per Badalona',[('Vora el mar','Comença a la Rambla i baixa a la platja dels Pescadors. Segueix el passeig cap al sud fins al Pont del Petroli i el mico.',[('La Rambla','/visitar/#mar'),('Els Pescadors','/playas/els-pescadors/'),('Pont del Petroli','/visitar/#mar')]),
+ ('Badalona romana','Descobreix les termes de Baetulo al museu i recorre els carrers de Dalt de la Vila fins a Santa Maria.',[('Baetulo','/visitar/#romana'),('Dalt de la Vila','/visitar/#dalt'),('Ruta completa','/blog/baetulo-ruta-romana/')]),
+ ('En família','Jardins de Can Solei i Ca l’Arnús, una platja tranquil·la vora el port i activitats familiars de l’agenda.',[('Can Solei','/visitar/#parques'),('Platja del Coco','/playas/el-coco/'),('Agenda','/agenda/')])]),
+'en':('Walking guide','Three walks in Badalona',[('By the sea','Start on La Rambla and head down to Pescadors beach. Follow the promenade south to Pont del Petroli and the monkey statue.',[('La Rambla','/visitar/#mar'),('Pescadors','/playas/els-pescadors/'),('Pont del Petroli','/visitar/#mar')]),
+ ('Roman Badalona','Explore the Roman baths at the museum, then walk through Dalt de la Vila to Santa Maria.',[('Baetulo','/visitar/#romana'),('Old town','/visitar/#dalt'),('Full route','/blog/baetulo-ruta-romana/')]),
+ ('Family day','The gardens of Can Solei i Ca l’Arnús, a quiet beach by the harbour and family events.',[('Can Solei','/visitar/#parques'),('Coco beach','/playas/el-coco/'),('Calendar','/agenda/')])])}
+HOME={
+'es':dict(title='Badalona Sí – La guía ciudadana de Badalona',desc='Qué ver, playas, dónde comer y dormir, agenda, transporte, farmacias y barrios de Badalona. Guía independiente con fotos reales y datos comprobados.',
+ h1='Badalona, de la Baetulo romana <i>al Mediterráneo.</i>',lead='Qué visitar, dónde comer y cómo moverte. Planes, comercios y servicios en cada barrio, para vecinos y visitantes.',
+ ph='¿Qué buscas en Badalona?',ask='Buscar en la guía',go='Buscar',top='Lo más consultado',
+ chips=[('Playas','/playas/',1),('Farmacia de guardia','/salud/#guardia',0),('Metro y tren','/moverse/',0),('Cremada del Dimoni','/agenda/#dimoni',0),('Dónde comer','/comer-y-beber/',0),('Barrios','/barrios/',0),('Directorio','/directorio/',0)],
+ planT='Planifica tu visita',plan=[('Badalona en un día','Mar, romanos y barrio antiguo a pie.','/badalona-en-un-dia/'),('Las mejores playas','Para cada tipo de plan.','/blog/mejores-playas-badalona/'),('Cómo llegar','Metro L2, R1 y bus desde Barcelona.','/moverse/'),('El tiempo y el mar','Previsión y temperatura del agua.','/el-tiempo/')],
+ expT='Explora Badalona',expP='Toda Badalona, para visitantes y para vecinos.',exp=EXP_ES,
+ agT='Próximamente en Badalona',agA='Toda la agenda →',ag=[('DIC','1-31','Navidad en la plaça de la Vila','Árbol gigante frente a la Casa de la Vila',0),('ENE','5','Los Reyes llegan por mar','Desembarco en la playa y Cabalgata',1),('MAY','10','Cremada del Dimoni','Festes de Maig · playa frente a la Rambla',0)],
+ wxT='El tiempo en Badalona',wxS='Previsión de Open-Meteo.',wxA='Previsión completa y estado del mar →',
+ dirT='Los más valorados',dirA='Ver directorio →',blogT='Del blog',blogA='Todas las entradas →',
+ jT='Esta guía la hacemos entre todos.',jP='Opina, corrige y propón. Cada aportación se revisa antes de publicarse para que la guía sea fiable.',
+ j=[('Añade tu negocio','Ficha gratuita en la guía.','/anade-tu-negocio/',0),('Envía un evento','Fiestas, conciertos, actividades.','/colabora/#evento',0),('Corrige una ficha','¿Ha cambiado un horario? Avísanos.','/tu-opinion/',0),('Colabora con el proyecto','Fotos, textos y revisión de datos.','/colabora/',1)],
+ ofT='Información oficial',ofP='Badalona Sí es una web ciudadana e independiente. Horarios, precios y avisos pueden cambiar: consulta siempre las fuentes oficiales.',
+ of=[('Ajuntament de Badalona',AJ),('Turisme de Badalona',TUR),('Museu de Badalona',MUSEU),('Cita previa','https://www.badalona.cat/ca/oficina-virtual/cita-previa'),('Meteocat',METEO)],cap='El Pont del Petroli',more='Ver')}
+HOME['ca']=dict(HOME['es'],title='Badalona Sí – La guia ciutadana de Badalona',desc='Què veure, platges, on menjar i dormir, agenda, transport, farmàcies i barris de Badalona. Guia independent amb fotos reals.',
+ h1='Badalona, de la Baetulo romana <i>al Mediterrani.</i>',lead='Què visitar, on menjar i com moure’t. Plans, comerços i serveis a cada barri, per a veïns i visitants.',
+ ph='Què busques a Badalona?',ask='Cerca a la guia',go='Cercar',top='El més consultat',
+ chips=[('Platges','/playas/',1),('Farmàcia de guàrdia','/salud/#guardia',0),('Metro i tren','/moverse/',0),('Cremada del Dimoni','/agenda/#dimoni',0),('On menjar','/comer-y-beber/',0),('Barris','/barrios/',0)],
+ planT='Planifica la visita',plan=[('Badalona en un dia','Mar, romans i barri antic a peu.','/badalona-en-un-dia/'),('Les millors platges','Per a cada pla.','/blog/mejores-playas-badalona/'),('Com arribar','Metro L2, R1 i bus.','/moverse/'),('El temps i el mar','Previsió i aigua.','/el-tiempo/')],
+ expT='Explora Badalona',expP='Les pàgines detallades són en castellà.',exp=EXP_CA,
+ agT='Properament a Badalona',agA='Tota l’agenda →',ag=[('DES','1-31','Nadal a la plaça de la Vila','Arbre gegant davant la Casa de la Vila',0),('GEN','5','Els Reis arriben per mar','Desembarcament a la platja i Cavalcada',1),('MAI','10','Cremada del Dimoni','Festes de Maig · platja davant la Rambla',0)],
+ wxT='El temps a Badalona',wxS='Previsió d’Open-Meteo.',wxA='Previsió completa i estat del mar →',dirT='Els més valorats',dirA='Directori →',blogT='Del blog',blogA='Totes les entrades →',
+ jT='Aquesta guia la fem entre tots.',jP='Opina, corregeix i proposa. Revisem cada aportació abans de publicar-la.',
+ j=[('Afegeix el teu negoci','Fitxa gratuïta.','/anade-tu-negocio/',0),('Envia un esdeveniment','Festes i activitats.','/colabora/#evento',0),('Corregeix una fitxa','Avisa’ns.','/tu-opinion/',0),('Col·labora','Fotos i textos.','/colabora/',1)],
+ ofT='Informació oficial',ofP='Badalona Sí és una web ciutadana i independent. Consulta sempre les fonts oficials.',cap='El Pont del Petroli')
+HOME['en']=dict(HOME['es'],title='Badalona Sí – The local guide to Badalona',desc='What to see, beaches, where to eat and stay, events, transport, pharmacies and districts in Badalona, next to Barcelona.',
+ h1='Badalona, from Roman Baetulo <i>to the sea.</i>',lead='What to see, where to eat and how to get around Barcelona’s seaside neighbour, 15 minutes by train from the city centre.',
+ ph='Search Badalona',ask='Search the guide',go='Search',top='Most viewed',
+ chips=[('Beaches','/playas/',1),('Pharmacy on duty','/salud/#guardia',0),('Metro & train','/moverse/',0),('Devil burning','/agenda/#dimoni',0),('Where to eat','/comer-y-beber/',0)],
+ planT='Plan your visit',plan=[('Badalona in a day','Sea, Romans and old town on foot.','/badalona-en-un-dia/'),('Best beaches','For every plan.','/blog/mejores-playas-badalona/'),('Getting here','Metro L2, R1 trains and bus.','/moverse/'),('Weather & sea','Forecast and water temperature.','/el-tiempo/')],
+ expT='Explore Badalona',expP='Detailed pages are in Spanish; your browser can translate them.',exp=EXP_EN,
+ agT='Coming up in Badalona',agA='Full calendar →',ag=[('DEC','1-31','Christmas in Plaça de la Vila','Giant tree in front of the Town Hall',0),('JAN','5','The Three Kings arrive by sea','Landing on the beach and parade',1),('MAY','10','Burning of the Devil','May festival · beach by La Rambla',0)],
+ wxT='Weather in Badalona',wxS='Forecast by Open-Meteo.',wxA='Full forecast and sea →',dirT='Top rated',dirA='Directory →',blogT='From the blog',blogA='All posts →',
+ jT='This guide is built together.',jP='Comment, correct and suggest. Every contribution is checked before publishing.',
+ j=[('List your business','Free listing.','/anade-tu-negocio/',0),('Send an event','Festivals and activities.','/colabora/#evento',0),('Fix a listing','Tell us what changed.','/tu-opinion/',0),('Contribute','Photos and texts.','/colabora/',1)],
+ ofT='Official information',ofP='Badalona Sí is an independent community website. Always check official sources.',cap='Pont del Petroli')
+INDEX_HOME=INDEX[:]
+for lang,c in HOME.items():
+    chips=''.join(f'<a href="{u}"{" class=hot" if h else ""}>{n}</a>' for n,u,h in c['chips'])
+    plan=''.join(f'<a class="plan" href="{u}"><b>{n} →</b><span>{d}</span></a>' for n,d,u in c['plan'])
+    exp=''.join(f'<a class="card" href="{u}"><div class="ph">{("<img src=\"/img/"+PH[u]+"\" alt=\"\" loading=\"lazy\">") if u in PH and os.path.exists(BASE+"/img/"+PH[u]) else svg(k)}</div><div class="bd"><h3>{n}</h3><p>{d}</p></div></a>' for k,n,d,u in c['exp'])
+    ag=''.join(f'<div class="ev{" sun" if s else ""}"><div class="d">{m}<b>{dd}</b></div><div><span class="label" style="margin:0">Badalona</span><h3>{n}</h3><p>{d}</p></div></div>' for m,dd,n,d,s in c['ag'])
+    rl,rt,rr=RUTAS[lang]
+    rutas=''.join(f'<div class="panel"><h3>{n}</h3><p>{d}</p><div class="tagrow">'+''.join(f'<a href="{u}">0{k+1} · {x} →</a>' for k,(x,u) in enumerate(ps))+'</div></div>' for n,d,ps in rr)
+    jj=''.join(f'<a href="{u}"{" class=hot" if h else ""}><b>{n}</b><span>{d}</span></a>' for n,d,u,h in c['j'])
+    of=''.join(f'<a href="{u}" rel="noopener">{n}</a>' for n,u in c['of'])
+    top=sorted(BIZ,key=lambda b:-(b.get('votes') or 0))[:6]
+    body=f'''<section class="hero"><div class="w"><div><span class="label">Badalona · Barcelonès · Barcelona</span><h1>{c['h1']}</h1><p class="lead">{c['lead']}</p>
+<form class="search" role="search"><input type="search" placeholder="{c['ph']}" aria-label="{c['ask']}"><button class="btn" type="submit">{c['go']}</button></form><div class="results" aria-live="polite"></div>
+<span class="label" style="margin-top:18px">{c['top']}</span><div class="chips">{chips}</div></div>
+<figure><img src="/img/pont-petroli.webp" alt="{c['cap']}" fetchpriority="high"><figcaption>✦ {c['cap']}</figcaption></figure></div></section>
+<section class="band"><div class="w"><h2>{c['planT']}</h2><div class="grid g4">{plan}</div></div></section>
+<section class="band" style="padding-top:10px"><div class="w"><div class="head"><div><h2>{c['expT']}</h2><p style="margin:8px 0 0">{c['expP']}</p></div></div><div class="grid g4">{exp}</div></div></section>
+<section class="band soft"><div class="w"><span class="label">{rl}</span><h2>{rt}</h2><div class="grid">{rutas}</div></div></section>
+<section class="band"><div class="w"><div class="head"><h2>{c['agT']}</h2><a href="/agenda/">{c['agA']}</a></div><div class="grid">{ag}</div></div></section>
+<section class="band soft"><div class="w"><div class="head"><h2>{c['blogT']}</h2><a href="/blog/">{c['blogA']}</a></div><div class="grid posts">{''.join(post_card(p) for p in POSTS[:3])}</div></div></section>
+<section class="band"><div class="w"><h2>{c['wxT']}</h2><div id="wx" class="wx" data-l="{lang}"><div class="now" style="grid-column:1/-1">…</div></div><p style="font-size:12px;margin-top:8px">{c['wxS']} <a href="/el-tiempo/">{c['wxA']}</a></p></div></section>
+<section class="band soft"><div class="w"><div class="head"><h2>{c['dirT']}</h2><a href="/directorio/">{c['dirA']}</a></div>{fichas_cards(top)}</div></section>
+<section class="band join"><div class="w"><span class="label" style="color:#f6c453">{T[lang]['c2']}</span><h2>{c['jT']}</h2><p>{c['jP']}</p><div class="grid g4">{jj}</div></div></section>
+<section class="band"><div class="w"><h2>{c['ofT']}</h2><p>{c['ofP']}</p><div class="tagrow">{of}</div></div></section>'''
+    INDEX.clear(); INDEX.extend(INDEX_HOME)
+    doc(HOMES[lang],c['title'],c['desc'],body,lang=lang,search=True,og='pont-petroli.webp',
+        extra_head='<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"WebSite","name":"Badalona Sí","url":SITE+HOMES[lang],"inLanguage":lang,"about":{"@type":"City","name":"Badalona","address":{"@type":"PostalAddress","addressLocality":"Badalona","addressRegion":"Barcelona","addressCountry":"ES"},"geo":{"@type":"GeoCoordinates","latitude":41.4485,"longitude":2.2474}}},ensure_ascii=False)+'</script>')

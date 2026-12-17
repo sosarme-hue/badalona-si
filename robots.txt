@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://badalona.si/sitemap.xml

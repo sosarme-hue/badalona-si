@@ -65,6 +65,9 @@ def _t(s,lang):
     if m: return lead+_fecha(m,lang)+tail
     m=_re.fullmatch(r'Publicado el '+_fd,ku)
     if m: return lead+{'en':'Published on ','ca':'Publicat el '}[lang]+_fecha(m,lang)+tail
+    if ', ' in k and len(k)<200:
+        ps=k.split(', ')
+        if all(p in TR for p in ps): return lead+', '.join(TR[p][LI[lang]] for p in ps)+tail
     if ' · ' in k:
         ps=k.split(' · ');ts=[_t(p,lang) for p in ps]
         if ts!=ps: return lead+' · '.join(ts)+tail

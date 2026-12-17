@@ -84,18 +84,41 @@ kw='niños ninos familia familias infantil parque infantil camas elasticas tramp
 img=('can-solei-02.webp','Parque de Can Solei i Ca l’Arnús'))
 
 # ---- Colegios e institutos
-_ins=[('Institut Eugeni d’Ors','Avinguda del Maresme, 192'),('Institut Pau Gargallo','Carrer del Molí de la Torre, 8'),('Institut Pompeu Fabra','Carrer del Molí de la Torre, 34'),('Institut Baetulo','Avinguda del Marquès de Sant Mori, 251'),('Institut La Riera','Riera de Canyadó, 49'),('Institut Maregassa','Carrer de Sant Lluc, 105'),('Institut Enric Borràs','Passatge dels Encants'),('Institut Ventura Gassol','Avinguda de Mònaco, 36'),('Institut Barres i Ones','Carretera Antiga de València, 95'),('Institut Isaac Albéniz','')]
-_rows=''.join(f'<tr><td><b>{n}</b></td><td>{a or "—"}</td><td><a href="{MAPS(n)}" rel="noopener">Mapa ↗</a></td></tr>' for n,a in _ins)
+_ET={'einf1c':'Infantil 0-3','einf2c':'Infantil 3-6','epri':'Primaria','eso':'ESO','batx':'Bachillerato','cfpm':'FP grado medio','cfps':'FP grado superior','pfi':'PFI','ee':'Educación especial','adults':'Adultos','idi':'Idiomas','muse':'Música','musp':'Música','cfam':'Artes plásticas y diseño','cfas':'Artes plásticas y diseño','esdi':'Diseño','dane':'Danza','tegm':'Enseñanzas deportivas','tegs':'Enseñanzas deportivas'}
+_C=[l.rstrip('\n').split('\t') for l in open(BASE+'/data/centros.tsv',encoding='utf-8') if l.strip() and not l.startswith('#')]
+def _ctab(g):
+    out=''
+    for c in [x for x in _C if x[0]==g]:
+        et=[];[et.append(_ET[k]) for k in c[6].split(',') if k in _ET and _ET[k] not in et]
+        tel=f'<br><small><a href="tel:+34{c[4]}">{c[4][:3]} {c[4][3:6]} {c[4][6:]}</a></small>' if c[4] else ''
+        web=f'<a href="{html.escape(c[5])}" rel="noopener nofollow">Web ↗</a> · ' if c[5].startswith('http') else ''
+        tit='' if g not in ('otros','bressol') else ('<br><small>Pública</small>' if c[7]=='pub' else '<br><small>Privada</small>')
+        out+=f'<tr><td><b>{html.escape(c[1])}</b>{tit}{tel}</td><td>{html.escape(c[2])}, {c[3]}</td><td>{", ".join(et)}</td><td>{web}<a href="{MAPS(c[1]+" "+c[2])}" rel="noopener">Mapa ↗</a></td></tr>'
+    return '<div class="tbl"><table><thead><tr><th>Centro</th><th>Dirección</th><th>Etapas</th><th></th></tr></thead><tbody>'+out+'</tbody></table></div>'
+_N={g:sum(1 for x in _C if x[0]==g) for g in ('ins','ie','pri','priv','bressol','otros')}
 page('/colegios-e-institutos/','Educación','Colegios e institutos de Badalona: escuelas, institutos y preinscripción | Badalona Sí','Colegios e <i>institutos</i>',
-'Cómo es la red educativa de Badalona, qué institutos públicos hay y cómo funciona la preinscripción escolar.',
+'Todos los centros educativos de Badalona: institutos, escuelas de primaria públicas, escuelas privadas y concertadas, escuelas infantiles y otros estudios, con dirección y etapas.',
 f'''<h2>La red educativa</h2>
-<p>En la red pública de Badalona hay 7 escuelas infantiles (escoles bressol), 34 escuelas de infantil y primaria, 12 institutos y 3 centros de educación especial, además de 24 escuelas concertadas. También hay Escola d’Art Pau Gargallo, Conservatorio de Música, Escola Oficial d’Idiomes y la Facultad de Medicina de la UAB en el Hospital Germans Trias i Pujol (Can Ruti).</p>
-<h2>Institutos públicos</h2>
-<div class="tbl"><table><thead><tr><th>Centro</th><th>Dirección</th><th></th></tr></thead><tbody>{_rows}</tbody></table></div>
-<p>Esta lista no es completa. Para ver todos los centros, su oferta (ESO, bachillerato, FP) y sus datos de contacto, usa el buscador oficial del Departament d’Educació.</p>
+<p>Según el directorio oficial de la Generalitat para el curso 2026-2027, Badalona tiene 12 institutos públicos, 34 escuelas públicas de infantil y primaria (5 de ellas son institutos escola, que llegan hasta la ESO), 23 escuelas privadas o concertadas con primaria o ESO y 26 escuelas infantiles de 0 a 3 años. También hay Escola d’Art Pau Gargallo, Conservatorio de Música, Escola Oficial d’Idiomes y la Facultad de Medicina de la UAB en el Hospital Germans Trias i Pujol (Can Ruti).</p>
+<p class="tagrow"><a href="#institutos">Institutos públicos</a><a href="#institutos-escola">Institutos escola</a><a href="#primaria">Escuelas públicas de primaria</a><a href="#privadas">Escuelas privadas y concertadas</a><a href="#bressol">Escuelas infantiles 0-3</a><a href="#otros">Otros estudios</a></p>
+<h2 id="institutos">Institutos públicos</h2>
+{_ctab('ins')}
+<h2 id="institutos-escola">Institutos escola (de infantil a ESO)</h2>
+{_ctab('ie')}
+<h2 id="primaria">Escuelas públicas de infantil y primaria</h2>
+{_ctab('pri')}
+<h2 id="privadas">Escuelas privadas y concertadas</h2>
+<p>El directorio oficial no distingue entre privadas y concertadas. Pregunta en cada centro si tiene concierto con la Generalitat.</p>
+{_ctab('priv')}
+<h2 id="bressol">Escuelas infantiles de 0 a 3 años</h2>
+<p>Escoles bressol y llars d’infants públicas y privadas.</p>
+{_ctab('bressol')}
+<h2 id="otros">FP, arte, idiomas, música, danza, adultos y educación especial</h2>
+{_ctab('otros')}
+<p>Fuente: Generalitat de Catalunya, Directori de centres docents (datos abiertos), curso 2026-2027. Antes de hacer un trámite, confirma los datos con el centro.</p>
 <h2>Preinscripción</h2>
 <p>La preinscripción para el curso siguiente se hace en primavera a través del Departament d’Educació. La Oficina Municipal d’Escolarització de Badalona informa a las familias y ayuda con el trámite.</p>''',
-src(('Departament d’Educació',"https://educacio.gencat.cat/ca/inici/"),('Preinscripción escolar','https://educacio.gencat.cat/ca/tramits/preinscripcio-matricula/'),('Ajuntament de Badalona: educación',AJ)),
+src(('Directori de centres docents (datos abiertos)','https://analisi.transparenciacatalunya.cat/Educaci-/Directori-de-centres-docents/kvmv-ahh4'),('Departament d’Educació',"https://educacio.gencat.cat/ca/inici/"),('Preinscripción escolar','https://educacio.gencat.cat/ca/tramits/preinscripcio-matricula/'),('Ajuntament de Badalona: educación',AJ)),
 kw='colegio colegios escuela escuelas instituto institutos ies educacion preinscripcion bressol guarderia eso bachillerato fp school high school',
 img=None)
 

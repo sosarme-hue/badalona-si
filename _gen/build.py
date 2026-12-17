@@ -52,6 +52,8 @@ T={'es':dict(sub='La guía ciudadana de Badalona',biz='Para empresas',add='Añad
   l3=[('Legal notice','/aviso-legal/'),('Privacy','/politica-de-privacidad/'),('Cookies','/politica-de-cookies/')],
   cr='Content licensed CC BY-NC 4.0 unless stated. Information is indicative: always check official sources.')}
 HOMES={'es':'/','ca':'/ca/','en':'/en/'}
+_HS={'es':('Busca negocios, barrios, playas, historia…','Buscar en la guía','Buscar'),'ca':('Cerca negocis, barris, platges, història…','Cerca a la guia','Cercar'),'en':('Search businesses, neighbourhoods, beaches…','Search the guide','Search')}
+HSEARCH={l:f'<div class="hsearch"><div class="w"><form class="search" role="search" action="/buscar/"><input type="search" name="q" placeholder="{p}" aria-label="{a}" autocomplete="off"><button class="btn" type="submit">{g}</button></form><div class="results" aria-live="polite"></div></div></div>' for l,(p,a,g) in _HS.items()}
 
 def header(path,lang):
     t=T[lang]
@@ -60,7 +62,7 @@ def header(path,lang):
     return f'''<a class="skip" href="#main">Saltar al contenido</a>
 <header class="top"><div class="w bar"><a class="brand" href="{HOMES[lang]}">{LOGO}<span>Badalona <em>Sí</em><small>{t['sub']}</small></span></a>
 <div class="acts"><a class="pill" href="https://guias.ai/es/servicios/?origen=badalona.si" rel="noopener">{t['biz']}</a><nav class="lang" aria-label="Idioma">{langs}</nav><a class="btn" href="/anade-tu-negocio/">{t['add']}</a><button class="menu-t" aria-expanded="false" aria-controls="nav">☰ {t['menu']}</button></div></div>
-<nav class="nav" id="nav" aria-label="Principal"><ul class="w">{nav}</ul></nav></header>'''
+<nav class="nav" id="nav" aria-label="Principal"><ul class="w">{nav}</ul></nav>{'' if path in HOMES.values() or path=='/buscar/' else HSEARCH[lang]}</header>'''
 
 def footer(lang):
     t=T[lang]
@@ -74,16 +76,17 @@ def footer(lang):
 <div class="legal"><span>© <span class="yr">2026</span> Badalona Sí · badalona.si · {t['cr']}</span><span><a href="/">Español</a> · <a href="/ca/">Català</a> · <a href="/en/">English</a></span></div>
 <div class="legal" style="border:0;margin-top:0;padding-top:0"><span>Badalona.si © <span class="yr">2026</span> — Creado y administrado por Alejandro Rosás Navarro · Contacto: <a href="mailto:{MAIL}">{MAIL}</a></span></div></div></footer>'''
 
+IDX_V='0'
 ASSET_V=hashlib.md5(open(BASE+'/estilo.css','rb').read()+open(BASE+'/guia.js','rb').read()).hexdigest()[:8]
 def doc(path,title,desc,body,lang='es',extra_head='',search=False,og='hero-estacio-capvespre.webp'):
     can=SITE+path
     alts=''.join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{u}">' for l,u in HOMES.items()) if path in HOMES.values() else ''
-    s='<script>window.GM_INDEX='+json.dumps(INDEX,ensure_ascii=False)+'</script>' if search else ''
+    s=''
     h=f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{can}">{alts}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{can}"><meta property="og:image" content="{SITE}/img/{og}"><meta property="og:locale" content="{ {'es':'es_ES','ca':'ca_ES','en':'en_GB'}[lang] }">
 <meta name="theme-color" content="#10475b"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/estilo.css?v={ASSET_V}">{extra_head}</head>
-<body>{header(path,lang)}<main id="main">{body}</main>{footer(lang)}{s}<script src="/assets/guia.js?v={ASSET_V}" defer></script></body></html>'''
+<body>{header(path,lang)}<main id="main">{body}</main>{footer(lang)}{s}<script>window.GM_IDX="/assets/buscador.json?v={IDX_V}"</script><script src="/assets/guia.js?v={ASSET_V}" defer></script></body></html>'''
     d=OUT+path; os.makedirs(d,exist_ok=True)
     open(d+'index.html','w').write(h)
 
@@ -129,7 +132,12 @@ urls=list(HOMES.values())+[p[0] for p in PAGES]+['/directorio/'+x['slug']+'/' fo
 open(OUT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}{u}</loc><lastmod>2026-12-17</lastmod></url>' for u in urls)+'</urlset>\n')
 open(OUT+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
 open(OUT+'/llms.txt','w').write('# Badalona Sí\n> Guía ciudadana e independiente de Badalona (Barcelonès, Barcelona).\n\n'+''.join(f'- [{strip_i(p[3])}]({SITE}{p[0]}): {p[4]}\n' for p in PAGES))
-open(OUT+'/.htaccess','w').write('ErrorDocument 404 /404.html\nDirectoryIndex index.html\nOptions -Indexes\n<IfModule mod_rewrite.c>\nRewriteEngine On\nRewriteRule ^_gen(/|$) - [R=404,L]\nRewriteCond %{HTTPS} off\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\nRewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]\nRewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/webp "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
+open(OUT+'/.htaccess','w').write('ErrorDocument 404 /404.html\nDirectoryIndex index.html\nOptions -Indexes\n<IfModule mod_rewrite.c>\nRewriteEngine On\nRewriteRule ^_gen(/|$) - [R=404,L]\nRewriteCond %{HTTPS} off\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\nRewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]\nRewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]\n</IfModule>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresByType application/json "access plus 1 week"\nExpiresActive On\nExpiresByType image/webp "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
+for _dp,_dn,_fn in os.walk(OUT):
+    for _f in _fn:
+        if _f.endswith('.html'):
+            _p=os.path.join(_dp,_f); _h=open(_p).read()
+            if 'buscador.json?v=0"' in _h: open(_p,'w').write(_h.replace('buscador.json?v=0"','buscador.json?v='+IDX_V+'"'))
 print(len(urls),'páginas'); print('Fotos que faltan:',sorted(MISSING))
 KEEP={'.git','_gen','README.md'}
 for n in os.listdir(ROOT):

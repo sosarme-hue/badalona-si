@@ -74,7 +74,8 @@ def ficha(b):
     ld={"@context":"https://schema.org","@type":"LocalBusiness","name":b['title'],"description":b['desc'],"address":{"@type":"PostalAddress","streetAddress":b['address'],"addressLocality":"Badalona","addressCountry":"ES"}}
     if b['phone']: ld['telephone']=b['phone']
     if url: ld['url']=url
-    INDEX.append({'u':path,'t':b['title'],'d':b['desc']+' · '+b['address'],'k':st+' '+b['sec']})
+    _dd=DIST[b['dist']-1]
+    INDEX.append({'u':path,'t':b['title'],'d':b['desc']+' · '+b['address'].split(', 08')[0],'k':st+' '+cat+' '+b['sec']+' '+_dd[1]+' '+' '.join(_dd[2]),'c':st,'z':_dd[1],'r':b['rating'],'v':b['votes']})
     body=f'''<section class="phead"><div class="w"><div class="crumbs"><a href="/">Inicio</a> › <a href="/directorio/">Directorio</a> › <a href="{su}">{st}</a></div><span class="label">{cat} · Badalona</span><h1>{html.escape(b["title"])}</h1><p class="lead">{html.escape(b["desc"])}. {html.escape(b["address"].split(", 08")[0])}, Badalona.</p></div></section>
 <div class="w page"><article class="prose"><h2>Ficha</h2><table class="tbl ficha">{rows}</table>
 <iframe class="map" loading="lazy" title="Mapa de {html.escape(b["title"])}" src="https://maps.google.com/maps?q={q}&z=16&output=embed"></iframe>

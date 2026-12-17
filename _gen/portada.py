@@ -68,6 +68,14 @@ HOME['en']=dict(HOME['es'],title='Badalona Sí – The local guide to Badalona',
  j=[('List your business','Free listing.','/anade-tu-negocio/',0),('Send an event','Festivals and activities.','/colabora/#evento',0),('Fix a listing','Tell us what changed.','/tu-opinion/',0),('Contribute','Photos and texts.','/colabora/',1)],
  ofT='Official information',ofP='Badalona Sí is an independent community website. Always check official sources.',cap='Pont del Petroli')
 INDEX_HOME=INDEX[:]
+def _grp(u):
+    for pre,g in (('/directorio/','n'),('/historia/','h'),('/barrios/','b'),('/blog/','p'),('/playas/','s')):
+        if u.startswith(pre) and u!='/directorio/': return g
+    return 's'
+_idx=[dict(x,g=_grp(x['u'])) for x in INDEX if not x['u'].startswith('/404')]
+_ij=json.dumps(_idx,ensure_ascii=False,separators=(',',':'))
+open(OUT+'/assets/buscador.json','w').write(_ij)
+IDX_V=hashlib.md5(_ij.encode()).hexdigest()[:8]
 for lang,c in HOME.items():
     chips=''.join(f'<a href="{u}"{" class=hot" if h else ""}>{n}</a>' for n,u,h in c['chips'])
     plan=''.join(f'<a class="plan" href="{u}"><b>{n} →</b><span>{d}</span></a>' for n,d,u in c['plan'])
@@ -79,7 +87,7 @@ for lang,c in HOME.items():
     of=''.join(f'<a href="{u}" rel="noopener">{n}</a>' for n,u in c['of'])
     top=sorted(BIZ,key=lambda b:-(b.get('votes') or 0))[:6]
     body=f'''<section class="hero"><div class="w"><div><span class="label">Badalona · Barcelonès · Barcelona</span><h1>{c['h1']}</h1><p class="lead">{c['lead']}</p>
-<form class="search" role="search"><input type="search" placeholder="{c['ph']}" aria-label="{c['ask']}"><button class="btn" type="submit">{c['go']}</button></form><div class="results" aria-live="polite"></div>
+<form class="search big" role="search" action="/buscar/"><input type="search" name="q" autocomplete="off" placeholder="{c['ph']}" aria-label="{c['ask']}"><button class="btn" type="submit">{c['go']}</button></form><div class="results" aria-live="polite"></div>
 <span class="label" style="margin-top:18px">{c['top']}</span><div class="chips">{chips}</div></div>
 <figure><img src="/img/pont-petroli.webp" alt="{c['cap']}" fetchpriority="high"><figcaption>✦ {c['cap']}</figcaption></figure></div></section>
 <section class="band"><div class="w"><h2>{c['planT']}</h2><div class="grid g4">{plan}</div></div></section>
@@ -94,3 +102,10 @@ for lang,c in HOME.items():
     INDEX.clear(); INDEX.extend(INDEX_HOME)
     doc(HOMES[lang],c['title'],c['desc'],body,lang=lang,search=True,og='pont-petroli.webp',
         extra_head='<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"WebSite","name":"Badalona Sí","url":SITE+HOMES[lang],"inLanguage":lang,"about":{"@type":"City","name":"Badalona","address":{"@type":"PostalAddress","addressLocality":"Badalona","addressRegion":"Barcelona","addressCountry":"ES"},"geo":{"@type":"GeoCoordinates","latitude":41.4485,"longitude":2.2474}}},ensure_ascii=False)+'</script>')
+
+# Página de resultados del buscador (/buscar/?q=...)
+doc('/buscar/','Buscar en la guía | Badalona Sí','Busca entre todos los negocios, barrios, playas, historia y secciones de Badalona Sí.',
+f'''<section class="phead"><div class="w"><div class="crumbs"><a href="/">Inicio</a> › Buscar</div><span class="label">Buscador</span><h1>Buscar en <i>Badalona Sí</i></h1>
+<p class="lead">{len(BIZ)} negocios, 34 barrios, la historia de la ciudad, playas y todas las secciones de la guía. Escribe un nombre, un tipo de negocio, una calle o un barrio.</p>
+<form class="search big" role="search" action="/buscar/"><input type="search" name="q" autocomplete="off" placeholder="Prueba: pizza, dentista, Bufalà, Pont del Petroli…" aria-label="Buscar en la guía"><button class="btn" type="submit">Buscar</button></form><div class="results full" aria-live="polite"></div></div></section>
+<div class="w page"><article class="prose"><h2>Consejos para buscar</h2><ul><li>No hace falta poner acentos ni mayúsculas: «bufala» encuentra Bufalà.</li><li>Combina palabras: «pizza centro», «farmacia llefia», «hotel playa».</li><li>Busca por calle: «carrer de mar», «rambla», «francesc layret».</li><li>Usa las flechas del teclado y Enter para abrir un resultado.</li></ul></article><aside class="aside">{ASIDE_STD}</aside></div>''')

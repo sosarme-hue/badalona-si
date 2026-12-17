@@ -2,16 +2,49 @@
 var t=document.querySelector('.menu-t'),n=document.querySelector('.nav');
 if(t)t.onclick=function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',o)};
 var y=document.querySelectorAll('.yr');for(var i=0;i<y.length;i++)y[i].textContent=new Date().getFullYear();
-// buscador
-var f=document.querySelector('.search'),r=document.querySelector('.results');
-if(f&&window.GM_INDEX){var q=f.querySelector('input');
- var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
- var go=function(){var k=norm(q.value.trim());if(!k){r.classList.remove('show');return}
-  var w=k.split(/\s+/),out=GM_INDEX.filter(function(p){var h=norm(p.t+' '+p.d+' '+p.k);return w.every(function(x){return h.indexOf(x)>-1})});
-  r.innerHTML=out.length?out.map(function(p){return '<a href="'+p.u+'"><b>'+p.t+'</b><small>'+p.d+'</small></a>'}).join(''):'<a href="https://www.google.com/maps/search/'+encodeURIComponent(q.value+' Badalona')+'" rel="noopener">Nada en la guía. Buscar «'+q.value.replace(/</g,'')+'» en el mapa ↗</a>';
-  r.classList.add('show')};
- q.addEventListener('input',go);f.addEventListener('submit',function(e){e.preventDefault();go();var a=r.querySelector('a');if(a&&r.querySelectorAll('a').length==1)location.href=a.href});
-}
+// buscador: índice completo (negocios, barrios, historia, playas, secciones), carga diferida
+var IDX=null,IDXP=null;
+function loadIdx(){if(IDX)return Promise.resolve(IDX);if(!IDXP)IDXP=fetch(window.GM_IDX||'/assets/buscador.json').then(function(x){return x.json()}).then(function(d){
+ d.forEach(function(p){p._t=norm(p.t);p._c=' '+norm((p.c||'')+' '+(p.k||'')).replace(/[^a-z0-9 ]/g,' ');p._d=' '+norm(p.d||'').replace(/[^a-z0-9 ]/g,' ')});IDX=d;return d});return IDXP}
+function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[·'’`]/g,' ')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var SYN={pizza:'pizzeria',pizzas:'pizzeria',dentista:'dental',dentistas:'dental',medico:'clinica',hotel:'alojamiento',hoteles:'alojamiento',hostal:'alojamiento',dormir:'alojamiento',comer:'restaurante',cenar:'restaurante',restaurantes:'restaurante',bares:'bar',cafe:'cafeteria',gimnasio:'gym',gimnasios:'gym',super:'supermercado',supermercados:'supermercado',peluqueria:'perruqueria',pelu:'peluquer',playa:'platja',playas:'platja',coche:'automovil',taller:'taller',farmacias:'farmacia',tiendas:'tienda',compras:'comercio',sushi:'sushi',japones:'japon',chino:'chin',hamburguesa:'hamburgues',kebab:'kebab',helado:'helad',heladeria:'helad',panaderia:'panader',pasteleria:'pasteler',veterinario:'veterinari',abogado:'abogad',inmobiliaria:'inmobiliari',romano:'roman',romana:'roman'};
+function variants(w){var v=[w];if(SYN[w])v.push(SYN[w]);if(w.length>4&&/s$/.test(w))v.push(w.replace(/e?s$/,''));if(w.length>5&&/(eria|ería)$/.test(w))v.push(w.slice(0,-4));return v}
+function score(p,ws,ph){var s=(ph&&(p._t.indexOf(ph)>-1||p._d.indexOf(ph)>-1))?12:0;for(var i=0;i<ws.length;i++){var best=0,vs=ws[i];
+  for(var k=0;k<vs.length;k++){var w=vs[k],ti=p._t.indexOf(w);
+   if(ti==0)best=Math.max(best,p._t==w?40:24);else if(ti>0)best=Math.max(best,p._t.charAt(ti-1)==' '?16:9);
+   else if(p._c.indexOf(' '+w)>-1)best=Math.max(best,6);else if(p._d.indexOf(' '+w)>-1)best=Math.max(best,4)}
+  if(!best)return 0;s+=best}
+ if(p.g!='n')s+=4;else s+=Math.min(6,Math.log(1+(p.v||0))/1.4)+((+p.r||0)>=4.5?1:0);return s}
+function search(q){var ws=norm(q).trim().split(/\s+/).filter(function(w){return w.length>0&&!/^(de|del|la|el|en|i|y|a|les|los|las|d|l)$/.test(w)}).map(variants);if(!ws.length)return [];
+ var ph=ws.length>1?norm(q).trim().replace(/\s+/g,' '):'';var out=[];for(var i=0;i<IDX.length;i++){var s=score(IDX[i],ws,ph);if(s)out.push([s,IDX[i]])}
+ out.sort(function(a,b){return b[0]-a[0]});return out.map(function(x){return x[1]})}
+var GN={s:'Secciones de la guía',b:'Barrios',h:'Historia',p:'Blog',n:'Negocios'};
+function render(r,q,res,full){var lim=full?2000:8,html='',n=res.length;
+ if(!n){r.innerHTML='<div class="rhead">Nada en la guía para «'+esc(q)+'»</div><a href="https://www.google.com/maps/search/'+encodeURIComponent(q+' Badalona')+'" rel="noopener">Buscar «'+esc(q)+'» en el mapa de Badalona ↗</a>';r.classList.add('show');return}
+ var groups={},order=['s','b','h','p','n'];res.forEach(function(p){(groups[p.g]=groups[p.g]||[]).push(p)});
+ html+='<div class="rhead">'+n+' resultado'+(n>1?'s':'')+' para «'+esc(q)+'»'+(groups.n?' · '+groups.n.length+' negocio'+(groups.n.length>1?'s':''):'')+'</div>';
+ order.forEach(function(g){var L=groups[g];if(!L)return;var m=g=='n'?(full?2000:10):(full?200:4);
+  html+='<div class="rgrp">'+GN[g]+' <span>'+L.length+'</span></div>';
+  L.slice(0,m).forEach(function(p){var meta=g=='n'?'<span class="rmeta">'+esc(p.c)+' · '+esc(p.z)+(p.r?' · ★ '+esc(p.r)+' ('+(p.v||0)+')':'')+'</span>':'';
+   html+='<a href="'+p.u+'"><b>'+esc(p.t)+'</b>'+meta+'<small>'+esc(p.d)+'</small></a>'})});
+ if(!full&&n>(groups.n?Math.min(groups.n.length,10):0)+8)html+='<a class="rall" href="/buscar/?q='+encodeURIComponent(q)+'">Ver los '+n+' resultados →</a>';
+ r.innerHTML=html;r.classList.add('show')}
+document.querySelectorAll('form.search').forEach(function(f){var q=f.querySelector('input'),r=f.parentNode.querySelector('.results');if(!q||!r)return;
+ var full=r.classList.contains('full'),sel=-1,t;
+ var go=function(){var v=q.value.trim();sel=-1;if(v.length<2){r.classList.remove('show');r.innerHTML='';return}
+  loadIdx().then(function(){render(r,v,search(v),full)})};
+ q.addEventListener('focus',function(){loadIdx()});
+ q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(go,120)});
+ q.addEventListener('keydown',function(e){var as=r.querySelectorAll('a');if(!as.length)return;
+  if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();sel=(sel+(e.key=='ArrowDown'?1:-1)+as.length)%as.length;as.forEach(function(a,i){a.classList.toggle('sel',i==sel)});as[sel].scrollIntoView({block:'nearest'})}
+  else if(e.key=='Enter'&&sel>-1){e.preventDefault();location.href=as[sel].href}
+  else if(e.key=='Escape'){r.classList.remove('show')}});
+ f.addEventListener('submit',function(e){if(full){e.preventDefault();history.replaceState(null,'','/buscar/?q='+encodeURIComponent(q.value));go()}
+  else{var v=q.value.trim();if(!v){e.preventDefault()}}});
+ document.addEventListener('click',function(e){if(!full&&!f.parentNode.contains(e.target))r.classList.remove('show')});
+ if(full){var m=location.search.match(/[?&]q=([^&]*)/);if(m){q.value=decodeURIComponent(m[1].replace(/\+/g,' '));go()}}
+});
 // tiempo (Open-Meteo, sin clave)
 var wx=document.getElementById('wx');
 if(wx){var L=wx.getAttribute('data-l')||'es',D={es:['dom','lun','mar','mié','jue','vie','sáb'],ca:['dg','dl','dt','dc','dj','dv','ds'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']}[L],NOW={es:'Ahora',ca:'Ara',en:'Now'}[L];

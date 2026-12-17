@@ -9,7 +9,7 @@ HEADIMG.update({
 '/agenda/':('crema-dimoni-2006.webp','El Dimoni de las Festes de Maig, en la playa, antes de la Cremada'),
 '/cultura/':('zorrilla.webp','Teatre Zorrilla, en la calle de Mar'),
 '/moverse/':('estacio-tren.webp','La estación de Rodalies de Badalona'),
-'/salud/':('hospital-muntanya.webp','El Hospital Germans Trias i Pujol (Can Ruti), en la montaña'),
+'/salud/':('hospital-germans-trias.webp','El Hospital Germans Trias i Pujol (Can Ruti), en la montaña'),
 '/el-tiempo/':('matinada.webp','Amanecer en la playa de Badalona'),
 '/vivir-en-badalona/':('ajuntament.webp','La Casa de la Vila, sede del Ajuntament de Badalona'),
 '/deportes/':('olimpic.webp','Palau Olímpic de Badalona, casa de la Penya'),

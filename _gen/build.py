@@ -59,16 +59,33 @@ HOMES={'es':'/','ca':'/ca/','en':'/en/'}
 _HS={'es':('Busca negocios, barrios, playas, historia…','Buscar en la guía','Buscar'),'ca':('Cerca negocis, barris, platges, història…','Cerca a la guia','Cercar'),'en':('Search businesses, neighbourhoods, beaches…','Search the guide','Search')}
 HSEARCH={l:f'<div class="hsearch"><div class="w"><form class="search" role="search" action="/buscar/"><input type="search" name="q" placeholder="{p}" aria-label="{a}" autocomplete="off"><button class="btn" type="submit">{g}</button></form><div class="results" aria-live="polite"></div></div></div>' for l,(p,a,g) in _HS.items()}
 
+I18N_SET={'/visitar/','/badalona-en-un-dia/','/playas/','/comer-y-beber/','/moverse/','/dormir/','/agenda/','/salud/','/historia/','/informacion-practica/'}
+def alt_paths(path):
+    if path in HOMES.values(): return dict(HOMES)
+    base=path
+    for l in ('en','ca'):
+        if path.startswith('/'+l+'/'): base=path[len(l)+1:]
+    if base in I18N_SET or (base.startswith('/directorio/') and base!='/directorio/'): return {'es':base,'en':'/en'+base,'ca':'/ca'+base}
+    return {}
+MENU_T={'en':{'Descubre Badalona':'Discover Badalona','Vivir en Badalona':'Living in Badalona','Directorio de negocios':'Business directory','Qué hacer hoy':'What to do today',
+ 'Lo imprescindible, el mar y la historia':'The essentials, the sea and history','Para vecinos y recién llegados':'For residents and newcomers','Negocios reales con dirección, teléfono y valoración':'Real businesses with address, phone and rating','Planes, tiempo y mar para hoy':'Plans, weather and sea for today',
+ 'Qué ver':'What to see','Badalona en un día':'Badalona in a day','Playas':'Beaches','Naturaleza':'Nature','Historia':'History','Cultura':'Culture','Barrios':'Neighbourhoods','Blog':'Blog','Vivir aquí':'Living here','Transporte':'Transport','Salud y farmacias':'Health and pharmacies','Deportes':'Sport','Información práctica':'Practical information','Servicios':'Services','Todo el directorio':'Full directory','Comer y beber':'Eat and drink','Dormir':'Where to stay','Compras y mercados':'Shops and markets','Ocio':'Leisure','Salud':'Health','Añade tu negocio':'Add your business','Agenda':'Events','El tiempo y el mar':'Weather and sea','Compras':'Shops','El tiempo':'Weather','Directorio':'Directory'},
+ 'ca':{'Descubre Badalona':'Descobreix Badalona','Vivir en Badalona':'Viure a Badalona','Directorio de negocios':'Directori de negocis','Qué hacer hoy':'Què fer avui',
+ 'Lo imprescindible, el mar y la historia':'L’imprescindible, el mar i la història','Para vecinos y recién llegados':'Per a veïns i nouvinguts','Negocios reales con dirección, teléfono y valoración':'Negocis reals amb adreça, telèfon i valoració','Planes, tiempo y mar para hoy':'Plans, temps i mar per a avui',
+ 'Qué ver':'Què veure','Badalona en un día':'Badalona en un dia','Playas':'Platges','Naturaleza':'Natura','Historia':'Història','Cultura':'Cultura','Barrios':'Barris','Blog':'Blog','Vivir aquí':'Viure-hi','Transporte':'Transport','Salud y farmacias':'Salut i farmàcies','Deportes':'Esports','Información práctica':'Informació pràctica','Servicios':'Serveis','Todo el directorio':'Tot el directori','Comer y beber':'Menjar i beure','Dormir':'Dormir','Compras y mercados':'Compres i mercats','Ocio':'Lleure','Salud':'Salut','Añade tu negocio':'Afegeix el teu negoci','Agenda':'Agenda','El tiempo y el mar':'El temps i el mar','Compras':'Compres','El tiempo':'El temps','Directorio':'Directori'}}
+def mt(s,lang): return MENU_T.get(lang,{}).get(s,s)
+def ml(u,lang): return '/'+lang+u if lang!='es' and u in I18N_SET else u
 def header(path,lang):
     t=T[lang]
-    langs=''.join('<a href="%s"%s hreflang="%s">%s</a>'%(HOMES[l],' class="on" aria-current="true"' if l==lang else '',l,l.upper()) for l in ('es','ca','en'))
+    alt=alt_paths(path)
+    langs=''.join('<a href="%s"%s hreflang="%s">%s</a>'%(alt.get(l,HOMES[l]),' class="on" aria-current="true"' if l==lang else '',l,l.upper()) for l in ('es','ca','en'))
     def _on(u): return path==u or (u not in ('/',) and path.startswith(u))
-    nav=''
+    nav='';_done=False
     for i,(n,u,sub,items) in enumerate(MENU):
-        cur=any(_on(x) for _,x in items)
-        li=''.join('<li><a href="%s"%s>%s</a></li>'%(x,' aria-current="page"' if path==x else '',m) for m,x in items)
-        nav+=f'<li class="mm{" on" if cur else ""}"><a class="mt" href="{u}" aria-haspopup="true">{n}<span aria-hidden="true">▾</span></a><div class="dd"><p>{sub}</p><ul>{li}</ul></div></li>'
-    return f'''<a class="skip" href="#main">Saltar al contenido</a>
+        cur=not _done and any(_on(x) or _on(ml(x,lang)) for _,x in items); _done=_done or cur
+        li=''.join('<li><a href="%s"%s>%s</a></li>'%(ml(x,lang),' aria-current="page"' if path in (x,ml(x,lang)) else '',mt(m,lang)) for m,x in items)
+        nav+=f'<li class="mm{" on" if cur else ""}"><a class="mt" href="{ml(u,lang)}" aria-haspopup="true">{mt(n,lang)}<span aria-hidden="true">▾</span></a><div class="dd"><p>{mt(sub,lang)}</p><ul>{li}</ul></div></li>'
+    return f'''<a class="skip" href="#main">{ {'es':'Saltar al contenido','ca':'Salta al contingut','en':'Skip to content'}[lang] }</a>
 <header class="top"><div class="w bar"><a class="brand" href="{HOMES[lang]}">{LOGO}<span>Badalona <em>Sí</em><small>{t['sub']}</small></span></a>
 <div class="acts"><a class="pill" href="https://guias.ai/es/servicios/?origen=badalona.si" rel="noopener">{t['biz']}</a><nav class="lang" aria-label="Idioma">{langs}</nav><a class="btn" href="/anade-tu-negocio/">{t['add']}</a><button class="menu-t" aria-expanded="false" aria-controls="nav">☰ {t['menu']}</button></div></div>
 <nav class="nav" id="nav" aria-label="Principal"><ul class="w">{nav}</ul></nav>{'' if path in HOMES.values() or path=='/buscar/' else HSEARCH[lang]}</header>'''
@@ -76,7 +93,7 @@ def header(path,lang):
 def footer(lang):
     t=T[lang]
     sis=''.join(f'<a href="https://{d}.si/">{n}</a>' for n,d in SIS)
-    l1=''.join(f'<li><a href="{u}">{n}</a></li>' for n,u in NAV[:9]+[('Salud y farmacias','/salud/'),('Directorio','/directorio/')])
+    l1=''.join(f'<li><a href="{ml(u,lang)}">{mt(n,lang)}</a></li>' for n,u in NAV[:9]+[('Salud y farmacias','/salud/'),('Directorio','/directorio/')])
     l2=''.join(f'<li><a href="{u}">{n}</a></li>' for n,u in t['l2'])
     l3=''.join(f'<li><a href="{u}">{n}</a></li>' for n,u in t['l3'])
     return f'''<section class="net"><div class="w"><h2 style="font-size:24px;margin-bottom:6px">{t['netT']}</h2><p>{t['netP']}</p><a class="btn" href="https://guias.ai/es/?origen=badalona.si" rel="noopener">{t['netB']}</a><div class="lbl">{t['netL']}</div><nav class="tagrow" aria-label="Otras guías .si">{sis}</nav></div></section>
@@ -89,7 +106,7 @@ IDX_V='0'
 ASSET_V=hashlib.md5(open(BASE+'/estilo.css','rb').read()+open(BASE+'/guia.js','rb').read()).hexdigest()[:8]
 def doc(path,title,desc,body,lang='es',extra_head='',search=False,og='hero-estacio-capvespre.webp'):
     can=SITE+path
-    alts=''.join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{u}">' for l,u in HOMES.items()) if path in HOMES.values() else ''
+    alts=''.join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{u}">' for l,u in alt_paths(path).items())
     s=''
     h=f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{can}">{alts}
@@ -129,7 +146,12 @@ MISSING=set()
 for f in ('negocios.py','contenido.py','playas.py','directorio.py','historia.py','barrios.py','blog.py','participa.py'):
     exec(open(BASE+'/'+f).read())
 render_pages()
+exec(open(BASE+'/i18n/render.py').read()); render_i18n()
+if os.environ.get('DUMP'):
+    json.dump({p[0]:dict(label=p[1],title=p[2],h1=p[3],lead=p[4],prose=p[5],aside=p[6],desc=p[7],crumb=p[8]) for p in PAGES},open('/tmp/pages.json','w'),ensure_ascii=False)
 for _b in BIZ: ficha(_b)
+for _b in BIZ:
+    for _l in ('en','ca'): ficha_i18n(_b,_l)
 exec(open(BASE+'/portada.py').read())
 
 # 404, favicon, sitemap, robots, llms, htaccess
@@ -137,7 +159,7 @@ os.makedirs(OUT+'/404tmp',exist_ok=True)
 doc('/404tmp/','Página no encontrada | Badalona Sí','No encontramos esta página.','<section class="phead"><div class="w"><span class="label">Error 404</span><h1>Esta página se ha ido <i>al Pont del Petroli.</i></h1><p class="lead">No la encontramos. Prueba desde la portada o el buscador.</p><a class="btn" href="/">Ir a la portada</a></div></section>')
 shutil.move(OUT+'/404tmp/index.html',OUT+'/404.html'); os.rmdir(OUT+'/404tmp')
 open(OUT+'/img/favicon.svg','w').write(LOGO.replace('width="44" height="44" ','').replace(' aria-hidden="true"',' xmlns="http://www.w3.org/2000/svg"'))
-urls=list(HOMES.values())+[p[0] for p in PAGES]+['/directorio/'+x['slug']+'/' for x in BIZ]
+urls=list(HOMES.values())+[p[0] for p in PAGES]+INDEX_I18N+['/directorio/'+x['slug']+'/' for x in BIZ]
 open(OUT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}{u}</loc><lastmod>2026-12-17</lastmod></url>' for u in urls)+'</urlset>\n')
 open(OUT+'/b95ee6296b3349cea1a4553cf5cff182.txt','w').write('b95ee6296b3349cea1a4553cf5cff182')
 open(OUT+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')

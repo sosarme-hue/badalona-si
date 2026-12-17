@@ -132,6 +132,7 @@ for lang,c in HOME.items():
 <section class="band join"><div class="w"><span class="label" style="color:#f6c453">{T[lang]['c2']}</span><h2>{c['jT']}</h2><p>{c['jP']}</p><div class="grid g4">{jj}</div></div></section>
 <section class="band"><div class="w"><h2>{c['ofT']}</h2><p>{c['ofP']}</p><div class="tagrow">{of}</div></div></section>'''
     INDEX.clear(); INDEX.extend(INDEX_HOME)
+    if lang!='es': body=loc_links(body,lang)
     doc(HOMES[lang],c['title'],c['desc'],body,lang=lang,search=True,og='pont-petroli.webp',
         extra_head='<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"WebSite","name":"Badalona Sí","url":SITE+HOMES[lang],"inLanguage":lang,"about":{"@type":"City","name":"Badalona","address":{"@type":"PostalAddress","addressLocality":"Badalona","addressRegion":"Barcelona","addressCountry":"ES"},"geo":{"@type":"GeoCoordinates","latitude":41.4485,"longitude":2.2474}}},ensure_ascii=False)+'</script>')
 

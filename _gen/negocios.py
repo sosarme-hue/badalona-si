@@ -18,11 +18,18 @@ for sec in ('comer','dormir','tiendas','farmacia','deporte'):
         _seen.add(s)
         BIZ.append(dict(title=n,desc=d,address=a,phone=ph,url=url,rating=rt,votes=int(vt or 0),slug=s,sec=sec,lat=None,lon=None))
 _names={slug(b['title']) for b in BIZ}
+_GEN={'badalona','magic','restaurant','restaurante','centre','centro','clinica','botiga','tienda','bar','cafe','pizzeria','forn','fleca','perruqueria','peluqueria','mercadona','seguros','agencia'}
+def _tok(n): return {t for t in slug(n).split('-') if len(t)>=4 and t not in _GEN}
+_byphone={}
+for b in BIZ:
+    if b['phone']: _byphone.setdefault(b['phone'],[]).append(_tok(b['title']))
 for ln in open(BASE+'/data/extra.tsv',encoding='utf-8'):
     ln=ln.rstrip('\n')
     if not ln: continue
     sec,n,d,a,ph,url,rt,vt,la,lo=(ln.split('\t')+['']*10)[:10]
     if slug(n) in _names: continue
+    if ph and any(_tok(n)&t for t in _byphone.get(ph,[])): continue
+    if ph: _byphone.setdefault(ph,[]).append(_tok(n))
     _names.add(slug(n)); s=slug(n)
     while s in _seen: s+='-2'
     _seen.add(s)

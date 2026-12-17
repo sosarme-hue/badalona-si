@@ -94,9 +94,9 @@ HOY_T={'es':dict(t='Hoy en Badalona',ag='Agenda del día',mar='Estado del mar',w
   trP='Live service status:',more='See all →',agO='City events calendar ↗')}
 def hoy_block(lang):
     h=HOY_T[lang]
-    ev=json.dumps([dict(a=a,b=b,t=t,d=d,u=u) for a,b,t,d,u in AGENDA_EV],ensure_ascii=False).replace('"','&quot;')
+    ev=json.dumps([dict(a=a,b=b,t=(_t(t,lang) if lang!='es' else t),d=(_t(d,lang) if lang!='es' else d),u=u) for a,b,t,d,u in AGENDA_EV],ensure_ascii=False).replace('"','&quot;')
     nuevos=[b for b in BIZ if b.get('lat') is not None][-6:][::-1]
-    nu=''.join(f'<li><a href="/directorio/{b["slug"]}/"><b>{html.escape(b["title"])}</b><small>{html.escape(b["desc"].rstrip(". "))} · {DIST[b["dist"]-1][1]}</small></a></li>' for b in nuevos)
+    nu=''.join(f'<li><a href="/directorio/{b["slug"]}/"><b>{html.escape(b["title"])}</b><small>{html.escape(b["desc"].rstrip(". ") if lang=="es" else dtr(b,lang))} · {DIST[b["dist"]-1][1] if lang=="es" else DISTT[lang][b["dist"]-1]}</small></a></li>' for b in nuevos)
     return f'''<section class="band hoy"><div class="w"><div class="head"><h2>{h['t']} <small class="hoy-f" id="hoy-f" data-l="{lang}"></small></h2></div>
 <div class="hoyg">
 <div class="hc hc-ag"><span class="label">{h['ag']}</span><div id="hoy-ag" data-ev="{ev}" data-l="{lang}">…</div><a href="https://www.badalona.cat/ca/serveis-ajuntament/cultura/agenda/" rel="noopener">{h['agO']}</a></div>
@@ -132,7 +132,7 @@ for lang,c in HOME.items():
 <section class="band join"><div class="w"><span class="label" style="color:#f6c453">{T[lang]['c2']}</span><h2>{c['jT']}</h2><p>{c['jP']}</p><div class="grid g4">{jj}</div></div></section>
 <section class="band"><div class="w"><h2>{c['ofT']}</h2><p>{c['ofP']}</p><div class="tagrow">{of}</div></div></section>'''
     INDEX.clear(); INDEX.extend(INDEX_HOME)
-    if lang!='es': body=loc_links(body,lang)
+    if lang!='es': body=loc_links(tr_html(body,lang),lang)
     doc(HOMES[lang],c['title'],c['desc'],body,lang=lang,search=True,og='pont-petroli.webp',
         extra_head='<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"WebSite","name":"Badalona Sí","url":SITE+HOMES[lang],"inLanguage":lang,"about":{"@type":"City","name":"Badalona","address":{"@type":"PostalAddress","addressLocality":"Badalona","addressRegion":"Barcelona","addressCountry":"ES"},"geo":{"@type":"GeoCoordinates","latitude":41.4485,"longitude":2.2474}}},ensure_ascii=False)+'</script>')
 

@@ -145,6 +145,7 @@ HEADIMG={}
 MISSING=set()
 for f in ('negocios.py','contenido.py','playas.py','directorio.py','historia.py','barrios.py','blog.py','participa.py','secciones.py'):
     exec(open(BASE+'/'+f).read())
+I18N_SET.update(p[0] for p in PAGES)
 render_pages()
 exec(open(BASE+'/i18n/render.py').read()); render_i18n()
 if os.environ.get('DUMP'):

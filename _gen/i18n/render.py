@@ -30,13 +30,44 @@ CAPS={'El Pont del Petroli, símbolo de Badalona':("The Pont del Petroli, symbol
 'Paseo por la Rambla de Badalona':("Strolling along the Rambla de Badalona","Passeig per la Rambla de Badalona"),
 }
 TR.update(CAPS)
-I18N_PAGES=['/visitar/','/badalona-en-un-dia/','/playas/','/comer-y-beber/','/moverse/','/dormir/','/agenda/','/salud/','/historia/','/informacion-practica/']
+for _f in sorted(_glob.glob(BASE+'/i18n/seg/*.tsv')):
+    for _l in open(_f):
+        _p=_l.rstrip('\n').split('\t')
+        if len(_p)==3 and _p[0] not in TR: TR[_p[0]]=(_p[1],_p[2])
+I18N_PAGES=[p[0] for p in PAGES]
+DESC_TR={}
+for _f in sorted(_glob.glob(BASE+'/i18n/desc/*.tsv')):
+    for _l in open(_f):
+        _p=_l.rstrip('\n').split('\t')
+        if len(_p)==3: DESC_TR[_p[0]]=(_p[1],_p[2])
+
 LI={'en':0,'ca':1}
+_OPN={'en':'reviews','ca':'opinions'}
+_MES={'en':['January','February','March','April','May','June','July','August','September','October','November','December'],'ca':['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre']}
+_MES_ES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
+def _fecha(m,lang):
+    d,mo,y=int(m.group(1)),_MES_ES.index(m.group(2)),m.group(3)
+    if lang=='en': return f'{d} {_MES["en"][mo]} {y}'
+    mn=_MES['ca'][mo]; return f'{d} {"d’" if mn[0] in "aeiou" else "de "}{mn} del {y}'
 def _t(s,lang):
     k=s.strip()
-    if k in TR:
-        lead=s[:len(s)-len(s.lstrip())]; tail=s[len(s.rstrip()):]
-        return lead+TR[k][LI[lang]]+tail
+    if not k: return s
+    lead=s[:len(s)-len(s.lstrip())]; tail=s[len(s.rstrip()):]
+    if k in TR: return lead+TR[k][LI[lang]]+tail
+    ku=html.unescape(k)
+    if ku in TR: return lead+html.escape(TR[ku][LI[lang]],quote=False)+tail
+    kd=ku.rstrip('. ')
+    if kd in DESC_TR: return lead+html.escape(DESC_TR[kd][LI[lang]],quote=False)+tail
+    m=_re.fullmatch(r'(★\s*[\d.,]+\s*·\s*[\d.]+)\s*opiniones',k)
+    if m: return lead+m.group(1)+' '+_OPN[lang]+tail
+    _fd=r'(\d{1,2}) de ('+'|'.join(_MES_ES)+r') de (\d{4})'
+    m=_re.fullmatch(_fd,ku)
+    if m: return lead+_fecha(m,lang)+tail
+    m=_re.fullmatch(r'Publicado el '+_fd,ku)
+    if m: return lead+{'en':'Published on ','ca':'Publicat el '}[lang]+_fecha(m,lang)+tail
+    if ' · ' in k:
+        ps=k.split(' · ');ts=[_t(p,lang) for p in ps]
+        if ts!=ps: return lead+' · '.join(ts)+tail
     return s
 def tr_html(h,lang):
     # textos entre etiquetas, sin tocar <script>/<style>
@@ -88,11 +119,7 @@ FT={'en':dict(home='Home',dir='Directory',what='What it is',addr='Address',phone
   sec={'comer':('Menjar i beure','Restaurant, bar o cafeteria'),'dormir':('Dormir','Allotjament'),'tiendas':('Compres i mercats','Comerç'),'farmacia':('Farmàcies','Farmàcia'),'deporte':('Esports','Esport i lleure'),'ocio':('Lleure','Lleure'),'servicios':('Serveis','Servei'),'salud':('Hospitals i clíniques','Salut')})}
 DISTT={'en':['Centre and seafront','Lloreda, Sistrells and Montigalà Occidental','Hills: Canyet, Pomar and Bufalà','La Salut and Llefià','Gorg, La Mora and El Raval','Sant Roc and Artigues'],
  'ca':['Centre i front marítim','Lloreda, Sistrells i Montigalà Occidental','Muntanya: Canyet, Pomar i Bufalà','la Salut i Llefià','Gorg, la Mora i el Raval','Sant Roc i Artigues']}
-DESC_TR={}
-for _f in sorted(_glob.glob(BASE+'/i18n/desc/*.tsv')):
-    for _l in open(_f):
-        _p=_l.rstrip('\n').split('\t')
-        if len(_p)==3: DESC_TR[_p[0]]=(_p[1],_p[2])
+for _i,_d in enumerate(DIST): TR.setdefault(_d[1],(DISTT['en'][_i],DISTT['ca'][_i]))
 def dtr(b,lang):
     k=b['desc'].rstrip('. ');t=DESC_TR.get(k)
     return t[LI[lang]] if t else k

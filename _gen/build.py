@@ -1,5 +1,5 @@
 # Generador de badalona.si (web estática). Uso: python3 _gen/build.py
-import os, json, shutil, html, hashlib, tempfile
+import os, sys, json, shutil, html, hashlib, tempfile
 BASE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(BASE)
 OUT=tempfile.mkdtemp(prefix='badalona-')+'/site'
 os.makedirs(OUT+'/assets',exist_ok=True)
@@ -149,6 +149,8 @@ render_pages()
 exec(open(BASE+'/i18n/render.py').read()); render_i18n()
 if os.environ.get('DUMP'):
     json.dump({p[0]:dict(label=p[1],title=p[2],h1=p[3],lead=p[4],prose=p[5],aside=p[6],desc=p[7],crumb=p[8]) for p in PAGES},open('/tmp/pages.json','w'),ensure_ascii=False)
+if os.environ.get('DUMPDESC'):
+    json.dump(sorted({x['desc'].rstrip('. ') for x in BIZ}),open('/tmp/descs.json','w'),ensure_ascii=False); sys.exit(0)
 for _b in BIZ: ficha(_b)
 for _b in BIZ:
     for _l in ('en','ca'): ficha_i18n(_b,_l)

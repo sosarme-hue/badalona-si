@@ -1,3 +1,4 @@
+import glob as _glob
 # Páginas traducidas (/en/... y /ca/...) a partir de las páginas en castellano y los diccionarios T1-T3
 import sys as _sys, re as _re
 _sys.path.insert(0,BASE+'/i18n')
@@ -87,11 +88,19 @@ FT={'en':dict(home='Home',dir='Directory',what='What it is',addr='Address',phone
   sec={'comer':('Menjar i beure','Restaurant, bar o cafeteria'),'dormir':('Dormir','Allotjament'),'tiendas':('Compres i mercats','Comerç'),'farmacia':('Farmàcies','Farmàcia'),'deporte':('Esports','Esport i lleure'),'ocio':('Lleure','Lleure'),'servicios':('Serveis','Servei'),'salud':('Hospitals i clíniques','Salut')})}
 DISTT={'en':['Centre and seafront','Lloreda, Sistrells and Montigalà Occidental','Hills: Canyet, Pomar and Bufalà','La Salut and Llefià','Gorg, La Mora and El Raval','Sant Roc and Artigues'],
  'ca':['Centre i front marítim','Lloreda, Sistrells i Montigalà Occidental','Muntanya: Canyet, Pomar i Bufalà','la Salut i Llefià','Gorg, la Mora i el Raval','Sant Roc i Artigues']}
+DESC_TR={}
+for _f in sorted(_glob.glob(BASE+'/i18n/desc/*.tsv')):
+    for _l in open(_f):
+        _p=_l.rstrip('\n').split('\t')
+        if len(_p)==3: DESC_TR[_p[0]]=(_p[1],_p[2])
+def dtr(b,lang):
+    k=b['desc'].rstrip('. ');t=DESC_TR.get(k)
+    return t[LI[lang]] if t else k
 def cards_i18n(items,lang):
     F=FT[lang];out=''
     for b in items:
         r=f'<span class="rt">★ {b["rating"]} · {b["votes"]} {F["reviews"]}</span>' if b.get('rating') else ''
-        out+=f'<a class="biz" href="/{lang}/directorio/{b["slug"]}/"><span class="label" style="margin:0 0 4px">{F["sec"][b["sec"]][1]}</span><b>{html.escape(b["title"])}</b><span>{html.escape(b["address"])}</span>{r}</a>'
+        out+=f'<a class="biz" href="/{lang}/directorio/{b["slug"]}/"><span class="label" style="margin:0 0 4px">{html.escape(dtr(b,lang))}</span><b>{html.escape(b["title"])}</b><span>{html.escape(b["address"])}</span>{r}</a>'
     return '<div class="grid bizg">'+out+'</div>'
 def ficha_i18n(b,lang):
     F=FT[lang];st,cat=F['sec'][b['sec']];su=SEC[b['sec']][1]
@@ -99,7 +108,7 @@ def ficha_i18n(b,lang):
     a=addr_full(b);ph=tel(b['phone']);url=b['url'];q=_up.quote(b['title']+', '+a)
     maps='https://www.google.com/maps/search/?api=1&query='+q
     dom=_re.sub(r'^https?://(www\.)?','',url).split('/')[0] if url else ''
-    rows=f'<tr><th>{F["what"]}</th><td>{cat} · <span lang="es">{html.escape(b["desc"].rstrip(". "))}</span></td></tr><tr><th>{F["addr"]}</th><td>{html.escape(a)}</td></tr>'
+    rows=f'<tr><th>{F["what"]}</th><td>{cat} · {html.escape(dtr(b,lang))}</td></tr><tr><th>{F["addr"]}</th><td>{html.escape(a)}</td></tr>'
     if ph: rows+=f'<tr><th>{F["phone"]}</th><td><a href="tel:{b["phone"]}">{ph}</a></td></tr>'
     if url: rows+=f'<tr><th>{F["web"]}</th><td><a href="{html.escape(url)}" rel="noopener nofollow">{html.escape(dom)} ↗</a></td></tr>'
     if b['rating']: rows+=f'<tr><th>{F["rate"]}</th><td>{F["rtxt"].format(r=b["rating"],v=b["votes"])}</td></tr>'
@@ -108,7 +117,7 @@ def ficha_i18n(b,lang):
     rows+=f'<tr><th>{F["hours"]}</th><td>{F["htxt"].format(m=maps)}</td></tr>'
     near=[o for o in by_sec(b['sec']) if o['slug']!=b['slug'] and o['dist']==b['dist']][:4] or [o for o in by_sec(b['sec']) if o['slug']!=b['slug']][:4]
     stl=ml(su,lang)
-    body=f'''<section class="phead"><div class="w"><div class="crumbs"><a href="/{lang}/">{F["home"]}</a> › <a href="/directorio/">{F["dir"]}</a> › <a href="{stl}">{st}</a></div><span class="label">{cat} · Badalona</span><h1>{html.escape(b["title"])}</h1><p class="lead">{cat}. {html.escape(b["address"].split(", 08")[0])}, Badalona.</p></div></section>
+    body=f'''<section class="phead"><div class="w"><div class="crumbs"><a href="/{lang}/">{F["home"]}</a> › <a href="/directorio/">{F["dir"]}</a> › <a href="{stl}">{st}</a></div><span class="label">{cat} · Badalona</span><h1>{html.escape(b["title"])}</h1><p class="lead">{html.escape(dtr(b,lang))}. {html.escape(b["address"].split(", 08")[0])}, Badalona.</p></div></section>
 <div class="w page"><article class="prose"><h2>{F["sheet"]}</h2><table class="tbl ficha">{rows}</table>
 <iframe class="map" loading="lazy" title="{html.escape(F["map"].format(n=b["title"]))}" src="https://maps.google.com/maps?q={q}&z=16&output=embed"></iframe>
 <div class="note">{F["note"]}</div>
@@ -116,5 +125,5 @@ def ficha_i18n(b,lang):
     ld={"@context":"https://schema.org","@type":"LocalBusiness","name":b['title'],"address":{"@type":"PostalAddress","streetAddress":b['address'],"addressLocality":"Badalona","addressCountry":"ES"}}
     if b['phone']: ld['telephone']=b['phone']
     if url: ld['url']=url
-    doc(path,F['title'].format(n=b['title'],c=cat),F['desc'].format(n=b['title']),body,lang=lang,extra_head='<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False)+'</script>')
+    doc(path,F['title'].format(n=b['title'],c=cat),b['title']+', Badalona: '+dtr(b,lang)+'. '+F['desc'].format(n=b['title']).split('. ',1)[1],body,lang=lang,extra_head='<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False)+'</script>')
     INDEX_I18N.append(path)

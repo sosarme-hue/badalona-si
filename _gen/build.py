@@ -30,6 +30,10 @@ IC={
 def svg(k): return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[k]+'"/></svg>'
 
 NAV=[('Qué ver','/visitar/'),('Playas','/playas/'),('Naturaleza','/naturaleza/'),('Comer y beber','/comer-y-beber/'),('Dormir','/dormir/'),('Compras','/tiendas-y-mercados/'),('Agenda','/agenda/'),('Cultura','/cultura/'),('Transporte','/moverse/'),('Salud','/salud/'),('El tiempo','/el-tiempo/'),('Barrios','/barrios/'),('Vivir aquí','/vivir-en-badalona/'),('Deportes','/deportes/'),('Historia','/historia/'),('Blog','/blog/')]
+MENU=[('Descubre Badalona','/visitar/','Lo imprescindible, el mar y la historia',[('Qué ver','/visitar/'),('Badalona en un día','/badalona-en-un-dia/'),('Playas','/playas/'),('Naturaleza','/naturaleza/'),('Historia','/historia/'),('Cultura','/cultura/'),('Barrios','/barrios/'),('Blog','/blog/')]),
+ ('Vivir en Badalona','/vivir-en-badalona/','Para vecinos y recién llegados',[('Vivir aquí','/vivir-en-badalona/'),('Transporte','/moverse/'),('Salud y farmacias','/salud/'),('Deportes','/deportes/'),('Barrios','/barrios/'),('Información práctica','/informacion-practica/'),('Servicios','/servicios/')]),
+ ('Directorio de negocios','/directorio/','Negocios reales con dirección, teléfono y valoración',[('Todo el directorio','/directorio/'),('Comer y beber','/comer-y-beber/'),('Dormir','/dormir/'),('Compras y mercados','/tiendas-y-mercados/'),('Ocio','/ocio/'),('Servicios','/servicios/'),('Salud','/salud/'),('Añade tu negocio','/anade-tu-negocio/')]),
+ ('Qué hacer hoy','/agenda/','Planes, tiempo y mar para hoy',[('Agenda','/agenda/'),('El tiempo y el mar','/el-tiempo/'),('Playas','/playas/'),('Ocio','/ocio/'),('Comer y beber','/comer-y-beber/'),('Badalona en un día','/badalona-en-un-dia/')])]
 SIS=[('Castelldefels','castelldefels'),('Gavà Mar','gavamar'),('Sitges','sitges'),('Vilanova i la Geltrú','vilanova'),('Garraf','garraf'),('Sant Pere de Ribes','santperederibes'),('Sant Cugat del Vallès','santcugat'),('Vilafranca del Penedès','vilafranca'),('Penedès','penedes'),('Maresme','maresme'),('Calafell','calafell'),('Cambrils','cambrils'),('Salou','salou'),('Cadaqués','cadaques'),('Eivissa','eivissa')]
 INDEX=[]; PAGES=[]
 T={'es':dict(sub='La guía ciudadana de Badalona',biz='Para empresas',add='Añade tu negocio',menu='Menú',
@@ -58,7 +62,12 @@ HSEARCH={l:f'<div class="hsearch"><div class="w"><form class="search" role="sear
 def header(path,lang):
     t=T[lang]
     langs=''.join('<a href="%s"%s hreflang="%s">%s</a>'%(HOMES[l],' class="on" aria-current="true"' if l==lang else '',l,l.upper()) for l in ('es','ca','en'))
-    nav=''.join('<li><a href="%s"%s>%s</a></li>'%(u,' aria-current="page"' if path.startswith(u) else '',n) for n,u in NAV)
+    def _on(u): return path==u or (u not in ('/',) and path.startswith(u))
+    nav=''
+    for i,(n,u,sub,items) in enumerate(MENU):
+        cur=any(_on(x) for _,x in items)
+        li=''.join('<li><a href="%s"%s>%s</a></li>'%(x,' aria-current="page"' if path==x else '',m) for m,x in items)
+        nav+=f'<li class="mm{" on" if cur else ""}"><a class="mt" href="{u}" aria-haspopup="true">{n}<span aria-hidden="true">▾</span></a><div class="dd"><p>{sub}</p><ul>{li}</ul></div></li>'
     return f'''<a class="skip" href="#main">Saltar al contenido</a>
 <header class="top"><div class="w bar"><a class="brand" href="{HOMES[lang]}">{LOGO}<span>Badalona <em>Sí</em><small>{t['sub']}</small></span></a>
 <div class="acts"><a class="pill" href="https://guias.ai/es/servicios/?origen=badalona.si" rel="noopener">{t['biz']}</a><nav class="lang" aria-label="Idioma">{langs}</nav><a class="btn" href="/anade-tu-negocio/">{t['add']}</a><button class="menu-t" aria-expanded="false" aria-controls="nav">☰ {t['menu']}</button></div></div>

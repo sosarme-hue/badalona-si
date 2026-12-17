@@ -32,7 +32,7 @@ RUTAS={'es':('Guía de paseo','Tres paseos por Badalona',[('Junto al mar','Empie
  ('Roman Badalona','Explore the Roman baths at the museum, then walk through Dalt de la Vila to Santa Maria.',[('Baetulo','/visitar/#romana'),('Old town','/visitar/#dalt'),('Full route','/blog/baetulo-ruta-romana/')]),
  ('Family day','The gardens of Can Solei i Ca l’Arnús, a quiet beach by the harbour and family events.',[('Can Solei','/visitar/#parques'),('Coco beach','/playas/el-coco/'),('Calendar','/agenda/')])])}
 HOME={
-'es':dict(title='Badalona Sí – La guía ciudadana de Badalona',desc='Qué ver, playas, dónde comer y dormir, agenda, transporte, farmacias y barrios de Badalona. Guía independiente con fotos reales y datos comprobados.',
+'es':dict(title='Badalona Sí – La guía ciudadana de Badalona',desc='Descubre Badalona, sus playas, restaurantes, comercios, barrios y lugares históricos. Consulta la agenda, el transporte y más de 1.600 negocios locales.',
  h1='Badalona, de la Baetulo romana <i>al Mediterráneo.</i>',lead='Qué visitar, dónde comer y cómo moverte. Planes, comercios y servicios en cada barrio, para vecinos y visitantes.',
  ph='¿Qué buscas en Badalona?',ask='Buscar en la guía',go='Buscar',top='Lo más consultado',
  chips=[('Playas','/playas/',1),('Farmacia de guardia','/salud/#guardia',0),('Metro y tren','/moverse/',0),('Cremada del Dimoni','/agenda/#dimoni',0),('Dónde comer','/comer-y-beber/',0),('Barrios','/barrios/',0),('Directorio','/directorio/',0)],
@@ -45,7 +45,7 @@ HOME={
  j=[('Añade tu negocio','Ficha gratuita en la guía.','/anade-tu-negocio/',0),('Envía un evento','Fiestas, conciertos, actividades.','/colabora/#evento',0),('Corrige una ficha','¿Ha cambiado un horario? Avísanos.','/tu-opinion/',0),('Colabora con el proyecto','Fotos, textos y revisión de datos.','/colabora/',1)],
  ofT='Información oficial',ofP='Badalona Sí es una web ciudadana e independiente. Horarios, precios y avisos pueden cambiar: consulta siempre las fuentes oficiales.',
  of=[('Ajuntament de Badalona',AJ),('Turisme de Badalona',TUR),('Museu de Badalona',MUSEU),('Cita previa','https://www.badalona.cat/ca/oficina-virtual/cita-previa'),('Meteocat',METEO)],cap='El Pont del Petroli',more='Ver')}
-HOME['ca']=dict(HOME['es'],title='Badalona Sí – La guia ciutadana de Badalona',desc='Què veure, platges, on menjar i dormir, agenda, transport, farmàcies i barris de Badalona. Guia independent amb fotos reals.',
+HOME['ca']=dict(HOME['es'],title='Badalona Sí – La guia ciutadana de Badalona',desc='Descobreix Badalona, les seves platges, restaurants, comerços, barris i llocs històrics. Consulta l’agenda, el transport i més de 1.600 negocis locals.',
  h1='Badalona, de la Baetulo romana <i>al Mediterrani.</i>',lead='Què visitar, on menjar i com moure’t. Plans, comerços i serveis a cada barri, per a veïns i visitants.',
  ph='Què busques a Badalona?',ask='Cerca a la guia',go='Cercar',top='El més consultat',
  chips=[('Platges','/playas/',1),('Farmàcia de guàrdia','/salud/#guardia',0),('Metro i tren','/moverse/',0),('Cremada del Dimoni','/agenda/#dimoni',0),('On menjar','/comer-y-beber/',0),('Barris','/barrios/',0)],
@@ -56,7 +56,7 @@ HOME['ca']=dict(HOME['es'],title='Badalona Sí – La guia ciutadana de Badalona
  jT='Aquesta guia la fem entre tots.',jP='Opina, corregeix i proposa. Revisem cada aportació abans de publicar-la.',
  j=[('Afegeix el teu negoci','Fitxa gratuïta.','/anade-tu-negocio/',0),('Envia un esdeveniment','Festes i activitats.','/colabora/#evento',0),('Corregeix una fitxa','Avisa’ns.','/tu-opinion/',0),('Col·labora','Fotos i textos.','/colabora/',1)],
  ofT='Informació oficial',ofP='Badalona Sí és una web ciutadana i independent. Consulta sempre les fonts oficials.',cap='El Pont del Petroli')
-HOME['en']=dict(HOME['es'],title='Badalona Sí – The local guide to Badalona',desc='What to see, beaches, where to eat and stay, events, transport, pharmacies and districts in Badalona, next to Barcelona.',
+HOME['en']=dict(HOME['es'],title='Badalona Sí – The local guide to Badalona',desc='Discover Badalona: beaches, restaurants, shops, neighbourhoods and historic sites. Check events, transport and over 1,600 local businesses.',
  h1='Badalona, from Roman Baetulo <i>to the sea.</i>',lead='What to see, where to eat and how to get around Barcelona’s seaside neighbour, 15 minutes by train from the city centre.',
  ph='Search Badalona',ask='Search the guide',go='Search',top='Most viewed',
  chips=[('Beaches','/playas/',1),('Pharmacy on duty','/salud/#guardia',0),('Metro & train','/moverse/',0),('Devil burning','/agenda/#dimoni',0),('Where to eat','/comer-y-beber/',0)],
@@ -76,6 +76,37 @@ _idx=[dict(x,g=_grp(x['u'])) for x in INDEX if not x['u'].startswith('/404')]
 _ij=json.dumps(_idx,ensure_ascii=False,separators=(',',':'))
 open(OUT+'/assets/buscador.json','w').write(_ij)
 IDX_V=hashlib.md5(_ij.encode()).hexdigest()[:8]
+
+# Bloque dinámico «Hoy en Badalona» (después de la portada)
+AGENDA_EV=[('2026-12-01','2027-01-06','Navidad en la plaça de la Vila','Árbol gigante frente a la Casa de la Vila','/agenda/'),
+ ('2027-01-05','2027-01-05','Los Reyes llegan por mar','Desembarco en la playa y Cabalgata','/blog/reyes-magos-badalona-playa/'),
+ ('2027-05-10','2027-05-10','Cremada del Dimoni','Festes de Maig · playa frente a la Rambla','/blog/cremada-del-dimoni-guia/'),
+ ('2027-05-11','2027-05-11','Sant Anastasi, fiesta mayor','Festivo local en Badalona','/agenda/'),
+ ('2027-06-23','2027-06-23','Verbena de Sant Joan','Hogueras y fiesta en las playas','/agenda/')]
+HOY_T={'es':dict(t='Hoy en Badalona',ag='Agenda del día',mar='Estado del mar',wx='El tiempo',fa='Farmacia de guardia',fs='Este fin de semana',tr='Transporte',nu='Últimos negocios incorporados',
+  faP='Consulta la farmacia abierta ahora en el buscador oficial del Col·legi de Farmacèutics.',faB='Ver farmacia de guardia ↗',fa24='24 horas: Farmàcia Viayna, av. del President Companys, 45.',
+  trP='Estado del servicio en tiempo real:',more='Ver todos →',agO='Agenda municipal ↗'),
+ 'ca':dict(t='Avui a Badalona',ag='Agenda del dia',mar='Estat del mar',wx='El temps',fa='Farmàcia de guàrdia',fs='Aquest cap de setmana',tr='Transport',nu='Últims negocis incorporats',
+  faP='Consulta la farmàcia oberta ara al cercador oficial del Col·legi de Farmacèutics.',faB='Veure farmàcia de guàrdia ↗',fa24='24 hores: Farmàcia Viayna, av. del President Companys, 45.',
+  trP='Estat del servei en temps real:',more='Veure’ls tots →',agO='Agenda municipal ↗'),
+ 'en':dict(t='Today in Badalona',ag='Today’s events',mar='Sea conditions',wx='Weather',fa='Pharmacy on duty',fs='This weekend',tr='Transport',nu='Latest businesses added',
+  faP='Check which pharmacy is open now on the official Pharmacists’ Association finder.',faB='Pharmacy on duty ↗',fa24='Open 24 h: Farmàcia Viayna, av. del President Companys, 45.',
+  trP='Live service status:',more='See all →',agO='City events calendar ↗')}
+def hoy_block(lang):
+    h=HOY_T[lang]
+    ev=json.dumps([dict(a=a,b=b,t=t,d=d,u=u) for a,b,t,d,u in AGENDA_EV],ensure_ascii=False).replace('"','&quot;')
+    nuevos=[b for b in BIZ if b.get('lat') is not None][-6:][::-1]
+    nu=''.join(f'<li><a href="/directorio/{b["slug"]}/"><b>{html.escape(b["title"])}</b><small>{html.escape(b["desc"].rstrip(". "))} · {DIST[b["dist"]-1][1]}</small></a></li>' for b in nuevos)
+    return f'''<section class="band hoy"><div class="w"><div class="head"><h2>{h['t']} <small class="hoy-f" id="hoy-f" data-l="{lang}"></small></h2></div>
+<div class="hoyg">
+<div class="hc hc-ag"><span class="label">{h['ag']}</span><div id="hoy-ag" data-ev="{ev}" data-l="{lang}">…</div><a href="https://www.badalona.cat/ca/serveis-ajuntament/cultura/agenda/" rel="noopener">{h['agO']}</a></div>
+<div class="hc"><span class="label">{h['wx']}</span><div id="hoy-wx" data-l="{lang}">…</div><a href="/el-tiempo/">{h['more']}</a></div>
+<div class="hc"><span class="label">{h['mar']}</span><div id="hoy-mar" data-l="{lang}">…</div><a href="/playas/">{h['more']}</a></div>
+<div class="hc hc-fs"><span class="label">{h['fs']}</span><div id="hoy-fs" data-l="{lang}">…</div></div>
+<div class="hc hc-fa"><span class="label">{h['fa']}</span><p>{h['faP']}</p><a class="btn" href="https://www.farmaguia.net/" rel="noopener">{h['faB']}</a><p class="sm">{h['fa24']}</p></div>
+<div class="hc"><span class="label">{h['tr']}</span><p class="sm">{h['trP']}</p><ul class="hl"><li><a href="https://www.tmb.cat/es/estado-servicio" rel="noopener">Metro L2 (TMB) ↗</a></li><li><a href="https://rodalies.gencat.cat/es/estat_servei/" rel="noopener">Rodalies R1 ↗</a></li><li><a href="https://www.tram.cat/" rel="noopener">Tram T5 y T6 (Trambesòs) ↗</a></li><li><a href="https://www.tusgsal.cat/" rel="noopener">Bus TUSGSAL ↗</a></li></ul></div>
+<div class="hc hc-nu"><span class="label">{h['nu']}</span><ul class="hl nu">{nu}</ul><a href="/directorio/">{h['more']}</a></div>
+</div></div></section>'''
 for lang,c in HOME.items():
     chips=''.join(f'<a href="{u}"{" class=hot" if h else ""}>{n}</a>' for n,u,h in c['chips'])
     plan=''.join(f'<a class="plan" href="{u}"><b>{n} →</b><span>{d}</span></a>' for n,d,u in c['plan'])
@@ -90,6 +121,7 @@ for lang,c in HOME.items():
 <form class="search big" role="search" action="/buscar/"><input type="search" name="q" autocomplete="off" placeholder="{c['ph']}" aria-label="{c['ask']}"><button class="btn" type="submit">{c['go']}</button></form><div class="results" aria-live="polite"></div>
 <span class="label" style="margin-top:18px">{c['top']}</span><div class="chips">{chips}</div></div>
 <figure><img src="/img/pont-petroli.webp" alt="{c['cap']}" fetchpriority="high"><figcaption>✦ {c['cap']}</figcaption></figure></div></section>
+{hoy_block(lang)}
 <section class="band"><div class="w"><h2>{c['planT']}</h2><div class="grid g4">{plan}</div></div></section>
 <section class="band" style="padding-top:10px"><div class="w"><div class="head"><div><h2>{c['expT']}</h2><p style="margin:8px 0 0">{c['expP']}</p></div></div><div class="grid g4">{exp}</div></div></section>
 <section class="band soft"><div class="w"><span class="label">{rl}</span><h2>{rt}</h2><div class="grid">{rutas}</div></div></section>
@@ -107,5 +139,7 @@ for lang,c in HOME.items():
 doc('/buscar/','Buscar en la guía | Badalona Sí','Busca entre todos los negocios, barrios, playas, historia y secciones de Badalona Sí.',
 f'''<section class="phead"><div class="w"><div class="crumbs"><a href="/">Inicio</a> › Buscar</div><span class="label">Buscador</span><h1>Buscar en <i>Badalona Sí</i></h1>
 <p class="lead">{len(BIZ)} negocios, 34 barrios, la historia de la ciudad, playas y todas las secciones de la guía. Escribe un nombre, un tipo de negocio, una calle o un barrio.</p>
-<form class="search big" role="search" action="/buscar/"><input type="search" name="q" autocomplete="off" placeholder="Prueba: pizza, dentista, Bufalà, Pont del Petroli…" aria-label="Buscar en la guía"><button class="btn" type="submit">Buscar</button></form><div class="results full" aria-live="polite"></div></div></section>
-<div class="w page"><article class="prose"><h2>Consejos para buscar</h2><ul><li>No hace falta poner acentos ni mayúsculas: «bufala» encuentra Bufalà.</li><li>Combina palabras: «pizza centro», «farmacia llefia», «hotel playa».</li><li>Busca por calle: «carrer de mar», «rambla», «francesc layret».</li><li>Usa las flechas del teclado y Enter para abrir un resultado.</li></ul></article><aside class="aside">{ASIDE_STD}</aside></div>''')
+<form class="search big" role="search" action="/buscar/"><input type="search" name="q" autocomplete="off" placeholder="Prueba: hotel, pizza, dentista, playa, museo…" aria-label="Buscar en la guía"><button class="btn" type="submit">Buscar</button></form>
+<div class="sfil" id="sfil"><label>Zona<select name="d"><option value="">Toda Badalona</option>{''.join(f'<option value="{i+1}">{d[1]}</option>' for i,d in enumerate(DIST))}</select></label><label>Categoría<select name="c"><option value="">Todas</option>{''.join(f'<option value="{k}">{v[0]}</option>' for k,v in SEC.items() if k!='farmacia')+'<option value="farmacia">Farmacias</option>'}</select></label><label>Valoración<select name="r"><option value="">Cualquiera</option><option value="4">★ 4 o más</option><option value="4.5">★ 4,5 o más</option></select></label><label>Ordenar<select name="o"><option value="">Relevancia</option><option value="r">Mejor valorados</option><option value="v">Más opiniones</option><option value="g">Cerca de mí</option></select></label><small class="geo"></small></div>
+<div class="results full" aria-live="polite"></div></div></section>
+<div class="w page"><article class="prose"><h2>Consejos para buscar</h2><ul><li>No hace falta poner acentos ni mayúsculas: «bufala» encuentra Bufalà.</li><li>Combina palabras: «pizza centro», «dentista llefia», «hotel playa».</li><li>Funciona en castellano, catalán e inglés: «playa», «platja» o «beach» encuentran lo mismo.</li><li>Filtra por zona, categoría y valoración, u ordena por cercanía con «Cerca de mí» (te pedirá permiso de ubicación).</li><li>Busca por calle: «carrer de mar», «rambla», «francesc layret».</li><li>Usa las flechas del teclado y Enter para abrir un resultado.</li></ul></article><aside class="aside">{ASIDE_STD}</aside></div>''')

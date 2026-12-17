@@ -27,7 +27,7 @@ for i,(d,n,bs,t,im,sl) in enumerate(DIST):
     secs=''
     for k in _ORD:
         it=sorted([b for b in items if b['sec']==k],key=lambda b:-b['votes'])
-        if it: secs+=f'<h2 id="{k}">{SEC[k][0]} <small style="font-size:15px;color:#777">({len(it)})</small></h2>'+fichas_cards(it)
+        if it: secs+=f'<h2 id="{k}">{SEC[k][0]} <small style="font-size:15px;color:#5f6b70">({len(it)})</small></h2>'+fichas_cards(it)
     toc='<div class="toc"><b>En este distrito:</b> '+''.join(f'<a href="#{k}">{SEC[k][0]}</a> ' for k in _ORD if any(b['sec']==k for b in items))+'</div>'
     other='<div class="tagrow">'+''.join(f'<a href="/barrios/{x[5]}/">{x[0]}: {x[1]}</a>' for j,x in enumerate(DIST) if j!=i)+'</div>'
     page(f'/barrios/{sl}/','Barrios',f'{d} de Badalona: {n}. Negocios, tiendas y restaurantes | Badalona Sí',f'{d}: <i>{n}</i>',

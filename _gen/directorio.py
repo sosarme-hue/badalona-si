@@ -1,5 +1,5 @@
 # Directorio de negocios
-_secs=''.join(f'<h2 id="{k}">{v[0]} <small style="font-size:15px;color:#777">({len(by_sec(k))})</small></h2>{fichas_cards(by_sec(k))}<p><a href="{v[1]}">Más sobre {v[0].lower()} →</a></p>' for k,v in SEC.items())
+_secs=''.join(f'<h2 id="{k}">{v[0]} <small style="font-size:15px;color:#5f6b70">({len(by_sec(k))})</small></h2>{fichas_cards(by_sec(k))}<p><a href="{v[1]}">Más sobre {v[0].lower()} →</a></p>' for k,v in SEC.items())
 page('/directorio/','Directorio','Directorio de negocios de Badalona: restaurantes, hoteles, tiendas y farmacias | Badalona Sí','Directorio de <i>Badalona</i>',
 f'{len(BIZ)} negocios reales de Badalona, con dirección, teléfono, valoración y mapa. Ordenados por número de opiniones.',
 '<div class="toc"><b>Categorías:</b> '+''.join(f'<a href="#{k}">{v[0]}</a> ' for k,v in SEC.items())+'</div>'+_secs+

@@ -131,7 +131,7 @@ HF=[x for x in HF if True]
 for i,(sl,t,ep,im,body) in enumerate(HF):
     prev=HF[i-1] if i else None; nxt=HF[i+1] if i<len(HF)-1 else None
     nav='<div class="tagrow">'+(f'<a href="/historia/{prev[0]}/">← {prev[1]}</a>' if prev else '')+'<a href="/historia/">Toda la historia</a>'+(f'<a href="/historia/{nxt[0]}/">{nxt[1]} →</a>' if nxt else '')+'</div>'
-    page(f'/historia/{sl}/','Historia · '+ep,f'{t} | Historia de Badalona | Badalona Sí',t,f'{ep}. Ficha de la historia de Badalona.',
+    page(f'/historia/{sl}/','Historia · '+ep,f'{t} | Historia de Badalona | Badalona Sí',t,f'{ep.rstrip(".")}. Ficha de la historia de Badalona.',
       body+'<p style="margin-top:20px"><a href="/historia/#cronologia">Ver la cronología completa →</a></p>'+nav,
       kw='historia '+t.lower()+' '+ep.lower(),crumb=f'<a href="/historia/">Historia</a> › {t}',img=(im,t))
 _cards=''.join(f'<a class="card" href="/historia/{sl}/"><div class="ph"><img src="/img/{im}" alt="" loading="lazy"></div><div class="bd"><span class="label" style="margin:0">{ep}</span><h3>{t}</h3></div></a>' for sl,t,ep,im,b in HF if os.path.exists(BASE+'/img/'+im))

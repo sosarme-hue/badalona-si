@@ -26,9 +26,33 @@
 - [Platja del Pont d’en Botifarreta](https://badalona.si/playas/pont-d-en-botifarreta/): Junto al Club Nàutic Bétulo. 620 metros de arena.
 - [Platja del Cristall](https://badalona.si/playas/el-cristall/): Al norte del centro, junto al paseo marítimo. 300 metros de arena.
 - [Platja de la Barca Maria](https://badalona.si/playas/la-barca-maria/): La más al norte, junto a Montgat. 660 metros de arena.
-- [Directorio de Badalona](https://badalona.si/directorio/): 98 negocios reales de Badalona, con dirección, teléfono, valoración y mapa. Ordenados por número de opiniones.
+- [Directorio de Badalona](https://badalona.si/directorio/): 236 negocios reales de Badalona, con dirección, teléfono, valoración y mapa. Ordenados por número de opiniones.
 - [Historia de Badalona](https://badalona.si/historia/): Dos mil años de historia: un poblado ibérico, la ciudad romana de Baetulo, un monasterio gótico, la industria del anís y el textil, y la capital europea del baloncesto.
+- [Poblado ibérico del Turó d’en Boscà](https://badalona.si/historia/turo-d-en-bosca/): Íberos · s. III a. C.. Ficha de la historia de Badalona.
+- [Baetulo, la ciudad romana](https://badalona.si/historia/baetulo/): Roma · c. 100 a. C. – s. VI. Ficha de la historia de Badalona.
+- [La Venus de Badalona](https://badalona.si/historia/venus-de-badalona/): Roma · s. I-II. Ficha de la historia de Badalona.
+- [Dalt de la Vila y Santa Maria](https://badalona.si/historia/dalt-de-la-vila/): Edad Media. Ficha de la historia de Badalona.
+- [La Torre Vella](https://badalona.si/historia/torre-vella/): s. XIII. Ficha de la historia de Badalona.
+- [Castell de Godmar](https://badalona.si/historia/castell-de-godmar/): s. XI. Ficha de la historia de Badalona.
+- [Sant Jeroni de la Murtra y Colón](https://badalona.si/historia/sant-jeroni-de-la-murtra/): 1416 · 1493. Ficha de la historia de Badalona.
+- [Masías fortificadas y piratas](https://badalona.si/historia/masias-fortificadas/): s. XV-XVII. Ficha de la historia de Badalona.
+- [La Badalona industrial](https://badalona.si/historia/industrializacion/): 1804-1970. Ficha de la historia de Badalona.
+- [Anís del Mono](https://badalona.si/historia/anis-del-mono/): 1868. Ficha de la historia de Badalona.
+- [Casa Enric Pavillard y el modernismo](https://badalona.si/historia/casa-pavillard/): 1906. Ficha de la historia de Badalona.
+- [Siglo XX: guerra, inmigración y barrios](https://badalona.si/historia/siglo-xx-inmigracion/): 1936-1980. Ficha de la historia de Badalona.
+- [Josep M. Cuyàs y el Museu](https://badalona.si/historia/museu-y-cuyas/): 1954-1966. Ficha de la historia de Badalona.
+- [La Penya y el baloncesto](https://badalona.si/historia/la-penya/): 1930-hoy. Ficha de la historia de Badalona.
+- [Del pantalán al Pont del Petroli](https://badalona.si/historia/pont-del-petroli-historia/): 1879-2009. Ficha de la historia de Badalona.
+- [Historia de la Cremada del Dimoni](https://badalona.si/historia/festes-de-maig-historia/): 1785-hoy. Ficha de la historia de Badalona.
 - [Barrios de Badalona](https://badalona.si/barrios/): Badalona está formada por 34 barrios agrupados en 6 distritos. Cada uno con su historia, su fiesta mayor y su carácter.
+- [Distrito 1: Centro y frente marítimo](https://badalona.si/barrios/distrito-1-centro/): El corazón histórico y marinero: Dalt de la Vila con la Baetulo romana, el centro comercial de la calle de Mar, la Rambla y las playas centrales. Can Solei i Ca l’Arnús está en Casagemes. Barrios: Canyadó, Casagemes, Centre, Coll i Pujol, Dalt de la Vila, Manresà, Progrés.
+- [Distrito 2: Lloreda, Sistrells y Montigalà Occidental](https://badalona.si/barrios/distrito-2-lloreda-sistrells-montigala/): Barrios residenciales de la parte media y alta, con el centro cívico de Can Cabanyes, el polideportivo de Sistrells y el parque comercial de Montigalà. Barrios: Montigalà Occidental, Nova Lloreda, Lloreda, Sant Crist de Can Cabanyes, Sistrells, La Pau, Puigfred.
+- [Distrito 3: Montaña: Canyet, Pomar y Bufalà](https://badalona.si/barrios/distrito-3-canyet-pomar-bufala/): El distrito más extenso, entre la ciudad y la Serralada de Marina. Aquí están Sant Jeroni de la Murtra, el Hospital Germans Trias i Pujol y el centro comercial Montigalà. Barrios: Montigalà Oriental, Canyet, Mas Ram, Bufalà, Pomar, Pomar de Dalt, Bonavista, Les Guixeres, Morera.
+- [Distrito 4: La Salut y Llefià](https://badalona.si/barrios/distrito-4-la-salut-llefia/): Grandes barrios obreros nacidos en los años cincuenta y sesenta, con mucha vida en la calle, mercados propios y el metro L10. Barrios: La Salut, Sant Antoni de Llefià, Sant Joan de Llefià, Sant Mori de Llefià.
+- [Distrito 5: Gorg, La Mora y el Raval](https://badalona.si/barrios/distrito-5-gorg-la-mora/): Entre el centro y el Besòs. Gorg es nudo de metro L2, L10 y tranvía. El Palau Olímpic, Màgic y el Port de Badalona están aquí. Barrios: Gorg, La Mora, Congrés, Can Claris, El Raval.
+- [Distrito 6: Sant Roc y Artigues](https://badalona.si/barrios/distrito-6-sant-roc-artigues/): En el límite con Sant Adrià, junto al Parc del Litoral y la desembocadura del Besòs. Metro L2 en Sant Roc y Artigues. Barrios: Artigues, El Remei, Sant Roc.
+- [Ocio en Badalona](https://badalona.si/ocio/): Cines, escape rooms, camas elásticas, actividades náuticas, salas de conciertos y discotecas.
+- [Servicios en Badalona](https://badalona.si/servicios/): Talleres, ITV, veterinarios, reparación de electrodomésticos, peluquerías e inmobiliarias.
 - [Los Reyes Magos llegan a Badalona por mar](https://badalona.si/blog/reyes-magos-badalona-playa/): Cada 5 de enero Sus Majestades desembarcan en la playa de Badalona antes de recorrer la ciudad. Qué saber para vivirlo con niños.
 - [El Pont del Petroli: de pantalán industrial a símbolo de Badalona](https://badalona.si/blog/pont-del-petroli-historia/): Cómo un muelle de descarga de combustible que iban a derribar se convirtió en el paseo más querido de la ciudad.
 - [Cremada del Dimoni: guía para vivir la noche más grande de Badalona](https://badalona.si/blog/cremada-del-dimoni-guia/): El 10 de mayo miles de personas llenan la playa para ver arder el Dimoni. Origen, horario y consejos.

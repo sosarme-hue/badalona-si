@@ -4,9 +4,10 @@ def slug(s):
     s=_u.normalize('NFD',s.lower()); s=''.join(c for c in s if _u.category(c)!='Mn')
     return _re.sub(r'[^a-z0-9]+','-',s).strip('-')[:60]
 SEC={'comer':('Comer y beber','/comer-y-beber/','Restaurante, bar o cafetería'),'dormir':('Dormir','/dormir/','Alojamiento'),
- 'tiendas':('Compras y mercados','/tiendas-y-mercados/','Comercio'),'farmacia':('Salud y farmacias','/salud/','Farmacia'),'deporte':('Deportes','/deportes/','Deporte y ocio')}
+ 'tiendas':('Compras y mercados','/tiendas-y-mercados/','Comercio'),'farmacia':('Farmacias','/salud/','Farmacia'),'deporte':('Deportes','/deportes/','Deporte y ocio'),
+ 'ocio':('Ocio','/ocio/','Ocio y tiempo libre'),'servicios':('Servicios','/servicios/','Servicio'),'salud':('Hospitales y clínicas','/salud/','Salud')}
 BIZ=[];_seen=set()
-for sec in SEC:
+for sec in ('comer','dormir','tiendas','farmacia','deporte'):
     for ln in open(BASE+f'/data/{ "farmacias" if sec=="farmacia" else sec}.tsv'):
         ln=ln.rstrip('\n')
         if not ln: continue
@@ -15,7 +16,29 @@ for sec in SEC:
         s=slug(n)
         while s in _seen: s+='-2'
         _seen.add(s)
-        BIZ.append(dict(title=n,desc=d,address=a,phone=ph,url=url,rating=rt,votes=int(vt or 0),slug=s,sec=sec))
+        BIZ.append(dict(title=n,desc=d,address=a,phone=ph,url=url,rating=rt,votes=int(vt or 0),slug=s,sec=sec,lat=None,lon=None))
+_names={slug(b['title']) for b in BIZ}
+for ln in open(BASE+'/data/extra.tsv',encoding='utf-8'):
+    ln=ln.rstrip('\n')
+    if not ln: continue
+    sec,n,d,a,ph,url,rt,vt,la,lo=(ln.split('\t')+['']*10)[:10]
+    if slug(n) in _names: continue
+    _names.add(slug(n)); s=slug(n)
+    while s in _seen: s+='-2'
+    _seen.add(s)
+    BIZ.append(dict(title=n,desc=d,address=a,phone=ph,url=url,rating=rt,votes=int(vt or 0),slug=s,sec=sec,lat=float(la) if la else None,lon=float(lo) if lo else None))
+def distrito(b):
+    la,lo=b.get('lat'),b.get('lon')
+    if la is None:
+        m=_re.search(r'089(1\d)',b['address']); cp=m.group(0) if m else '08911'
+        return {'08911':1,'08912':1,'08913':4,'08914':4,'08915':3,'08916':3,'08917':2,'08918':6}.get(cp,1)
+    if la<41.4375 and lo<2.240: return 6
+    if lo<2.2265 and la<41.4510: return 4
+    if (la<41.4445 and lo<2.2410) or la<41.4395: return 5
+    if (la>=41.4585 and lo>=2.233) or (lo>2.258 and la>41.456) or (la>41.453 and 2.233<=lo<2.2475): return 3
+    if lo<2.240: return 2
+    return 1
+for b in BIZ: b['dist']=distrito(b)
 def tel(p):
     p=(p or '').replace('+34','')
     return ' '.join([p[0:3],p[3:5],p[5:7],p[7:9]]) if len(p)==9 else p
@@ -37,8 +60,10 @@ def ficha(b):
     if ph: rows+=f'<tr><th>Teléfono</th><td><a href="tel:{b["phone"]}">{ph}</a></td></tr>'
     if url: rows+=f'<tr><th>Web</th><td><a href="{html.escape(url)}" rel="noopener nofollow">{html.escape(dom)} ↗</a></td></tr>'
     if b['rating']: rows+=f'<tr><th>Valoración</th><td>★ {b["rating"]} de 5 en Google ({format(b["votes"],",").replace(",",".")} opiniones, diciembre de 2026)</td></tr>'
+    _d=DIST[b['dist']-1]
+    rows+=f'<tr><th>Zona</th><td><a href="/barrios/{_d[5]}/">{_d[0]}: {_d[1]}</a></td></tr>'
     rows+=f'<tr><th>Horario</th><td>Consulta el horario actualizado en <a href="{maps}" rel="noopener">Google Maps ↗</a> o llamando al negocio.</td></tr>'
-    near=[o for o in by_sec(b['sec']) if o['slug']!=b['slug']][:4]
+    near=[o for o in by_sec(b['sec']) if o['slug']!=b['slug'] and o['dist']==b['dist']][:4] or [o for o in by_sec(b['sec']) if o['slug']!=b['slug']][:4]
     ld={"@context":"https://schema.org","@type":"LocalBusiness","name":b['title'],"description":b['desc'],"address":{"@type":"PostalAddress","streetAddress":b['address'],"addressLocality":"Badalona","addressCountry":"ES"}}
     if b['phone']: ld['telephone']=b['phone']
     if url: ld['url']=url
@@ -47,6 +72,6 @@ def ficha(b):
 <div class="w page"><article class="prose"><h2>Ficha</h2><table class="tbl ficha">{rows}</table>
 <iframe class="map" loading="lazy" title="Mapa de {html.escape(b["title"])}" src="https://maps.google.com/maps?q={q}&z=16&output=embed"></iframe>
 <div class="note">Datos recogidos de fuentes públicas en diciembre de 2026. ¿Es tu negocio? <a href="/anade-tu-negocio/">Completa o corrige tu ficha gratis</a>: horario, fotos, carta, idiomas…</div>
-{'<h2>Más en '+st+'</h2>'+fichas_cards(near) if near else ''}</article><aside class="aside">{ASIDE_STD}</aside></div>'''
+{'<h2>Más '+st.lower()+' cerca</h2>'+fichas_cards(near) if near else ''}</article><aside class="aside">{ASIDE_STD}</aside></div>'''
     doc(path,f'{b["title"]} · {cat} en Badalona | Badalona Sí',f'{b["title"]}, Badalona: {b["desc"].lower()}. Dirección, teléfono, web, valoración y mapa.',body,
         extra_head='<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False)+'</script>')

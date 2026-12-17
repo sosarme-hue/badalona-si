@@ -1,4 +1,5 @@
 # Generador de badalona.si (web estática). Uso: python3 _gen/build.py
+import re as _re
 import os, sys, json, shutil, html, hashlib, tempfile
 BASE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(BASE)
 OUT=tempfile.mkdtemp(prefix='badalona-')+'/site'
@@ -57,7 +58,7 @@ T={'es':dict(sub='La guía ciudadana de Badalona',biz='Para empresas',add='Añad
   cr='Content licensed CC BY-NC 4.0 unless stated. Information is indicative: always check official sources.')}
 HOMES={'es':'/','ca':'/ca/','en':'/en/'}
 _HS={'es':('Busca negocios, barrios, playas, historia…','Buscar en la guía','Buscar'),'ca':('Cerca negocis, barris, platges, història…','Cerca a la guia','Cercar'),'en':('Search businesses, neighbourhoods, beaches…','Search the guide','Search')}
-HSEARCH={l:f'<div class="hsearch"><div class="w"><form class="search" role="search" action="/buscar/"><input type="search" name="q" placeholder="{p}" aria-label="{a}" autocomplete="off"><button class="btn" type="submit">{g}</button></form><div class="results" aria-live="polite"></div></div></div>' for l,(p,a,g) in _HS.items()}
+HSEARCH={l:f'<div class="hsearch"><div class="w"><form class="search" role="search" action="{'/'+l+'/buscar/' if l!='es' else '/buscar/'}"><input type="search" name="q" placeholder="{p}" aria-label="{a}" autocomplete="off"><button class="btn" type="submit">{g}</button></form><div class="results" aria-live="polite"></div></div></div>' for l,(p,a,g) in _HS.items()}
 
 I18N_SET={'/visitar/','/badalona-en-un-dia/','/playas/','/comer-y-beber/','/moverse/','/dormir/','/agenda/','/salud/','/historia/','/informacion-practica/'}
 def alt_paths(path):
@@ -88,7 +89,7 @@ def header(path,lang):
     return f'''<a class="skip" href="#main">{ {'es':'Saltar al contenido','ca':'Salta al contingut','en':'Skip to content'}[lang] }</a>
 <header class="top"><div class="w bar"><a class="brand" href="{HOMES[lang]}">{LOGO}<span>Badalona <em>Sí</em><small>{t['sub']}</small></span></a>
 <div class="acts"><a class="pill" href="https://guias.ai/es/servicios/?origen=badalona.si" rel="noopener">{t['biz']}</a><nav class="lang" aria-label="Idioma">{langs}</nav><a class="btn" href="/anade-tu-negocio/">{t['add']}</a><button class="menu-t" aria-expanded="false" aria-controls="nav">☰ {t['menu']}</button></div></div>
-<nav class="nav" id="nav" aria-label="Principal"><ul class="w">{nav}</ul></nav>{'' if path in HOMES.values() or path=='/buscar/' else HSEARCH[lang]}</header>'''
+<nav class="nav" id="nav" aria-label="Principal"><ul class="w">{nav}</ul></nav>{'' if path in HOMES.values() or path in ('/buscar/','/en/buscar/','/ca/buscar/') else HSEARCH[lang]}</header>'''
 
 def footer(lang):
     t=T[lang]
@@ -100,7 +101,7 @@ def footer(lang):
 <footer class="foot"><div class="w"><div class="fcols"><div><a class="brand" href="{HOMES[lang]}" style="color:#fff">{LOGO_W}<span>Badalona <em>Sí</em></span></a><p style="margin-top:12px">{t['fP']}</p><a href="/quienes-somos/">{t['who']}</a></div>
 <nav><h4>{t['c1']}</h4><ul>{l1}</ul></nav><nav><h4>{t['c2']}</h4><ul>{l2}</ul></nav><nav><h4>{t['c3']}</h4><ul>{l3}</ul></nav></div>
 <div class="legal"><span>© <span class="yr">2026</span> Badalona Sí · badalona.si · {t['cr']}</span><span><a href="/">Español</a> · <a href="/ca/">Català</a> · <a href="/en/">English</a></span></div>
-<div class="legal" style="border:0;margin-top:0;padding-top:0"><span>Badalona.si © <span class="yr">2026</span> — Creado y administrado por Alejandro Rosás Navarro · Contacto: <a href="mailto:{MAIL}">{MAIL}</a></span></div></div></footer>'''
+<div class="legal" style="border:0;margin-top:0;padding-top:0"><span>Badalona.si © <span class="yr">2026</span> — {dict(es='Creado y administrado por',ca='Creat i administrat per',en='Created and run by').get(lang,'Creado y administrado por')} Alejandro Rosás Navarro · {dict(es='Contacto',ca='Contacte',en='Contact').get(lang,'Contacto')}: <a href="mailto:{MAIL}">{MAIL}</a></span></div></div></footer>'''
 
 IDX_V='0'
 ASSET_V=hashlib.md5(open(BASE+'/estilo.css','rb').read()+open(BASE+'/guia.js','rb').read()).hexdigest()[:8]
@@ -112,7 +113,7 @@ def doc(path,title,desc,body,lang='es',extra_head='',search=False,og='hero-estac
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{can}">{alts}
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{can}"><meta property="og:image" content="{SITE}/img/{og}"><meta property="og:locale" content="{ {'es':'es_ES','ca':'ca_ES','en':'en_GB'}[lang] }">
 <meta name="theme-color" content="#10475b"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/estilo.css?v={ASSET_V}">{extra_head}</head>
-<body>{header(path,lang)}<main id="main">{body}</main>{footer(lang)}{s}<script>window.GM_IDX="/assets/buscador.json?v={IDX_V}"</script><script src="/assets/guia.js?v={ASSET_V}" defer></script></body></html>'''
+<body>{header(path,lang)}<main id="main">{body}</main>{footer(lang)}{s}<script>window.GM_IDX="/assets/buscador{"-"+lang if lang!="es" else ""}.json?v={IDX_V}"</script><script src="/assets/guia.js?v={ASSET_V}" defer></script></body></html>'''
     d=OUT+path; os.makedirs(d,exist_ok=True)
     open(d+'index.html','w').write(h)
 
@@ -145,7 +146,7 @@ HEADIMG={}
 MISSING=set()
 for f in ('negocios.py','contenido.py','playas.py','directorio.py','historia.py','barrios.py','blog.py','participa.py','secciones.py'):
     exec(open(BASE+'/'+f).read())
-I18N_SET.update(p[0] for p in PAGES)
+I18N_SET.update(p[0] for p in PAGES); I18N_SET.add('/buscar/')
 render_pages()
 exec(open(BASE+'/i18n/render.py').read()); render_i18n()
 if os.environ.get('DUMP'):
@@ -172,7 +173,7 @@ for _dp,_dn,_fn in os.walk(OUT):
     for _f in _fn:
         if _f.endswith('.html'):
             _p=os.path.join(_dp,_f); _h=open(_p).read()
-            if 'buscador.json?v=0"' in _h: open(_p,'w').write(_h.replace('buscador.json?v=0"','buscador.json?v='+IDX_V+'"'))
+            if '.json?v=0"' in _h: open(_p,'w').write(_re.sub(r'(buscador(?:-en|-ca)?\.json)\?v=0"',lambda m:m.group(1)+'?v='+IDX_V+'"',_h))
 print(len(urls),'páginas'); print('Fotos que faltan:',sorted(MISSING))
 KEEP={'.git','_gen','README.md'}
 for n in os.listdir(ROOT):

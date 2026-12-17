@@ -35,6 +35,7 @@ for _f in sorted(_glob.glob(BASE+'/i18n/seg/*.tsv')):
         _p=_l.rstrip('\n').split('\t')
         if len(_p)==3 and _p[0] not in TR: TR[_p[0]]=(_p[1],_p[2])
 I18N_PAGES=[p[0] for p in PAGES]
+I18N_EXTRA={'/buscar/'}
 DESC_TR={}
 for _f in sorted(_glob.glob(BASE+'/i18n/desc/*.tsv')):
     for _l in open(_f):
@@ -86,11 +87,15 @@ def loc_links(h,lang):
     pre='/'+lang
     def rep(m):
         u=m.group(2)
-        if u in I18N_PAGES: return m.group(1)+pre+u+'"'
-        if u=='/': return m.group(1)+pre+'/"'
-        if u.startswith('/directorio/') and u!='/directorio/': return m.group(1)+pre+u+'"'
+        rest=m.group(3)
+        if u in I18N_PAGES or u in I18N_EXTRA: return m.group(1)+pre+u+rest+'"'
+        if u=='/': return m.group(1)+pre+'/'+rest+'"'
+        if u.startswith('/directorio/') and u!='/directorio/': return m.group(1)+pre+u+rest+'"'
         return m.group(0)
-    return _re.sub(r'(href=")(/[^"#?]*)"',rep,h)
+    return _re.sub(r'(href=")(/[^"#?]*)([#?][^"]*)?"',lambda m:rep(_Mx(m)),h)
+class _Mx:
+    def __init__(s,m): s.m=m
+    def group(s,i): return (s.m.group(i) or '') if i else s.m.group(0)
 def render_i18n():
     pg={p[0]:p for p in PAGES}
     for path in I18N_PAGES:

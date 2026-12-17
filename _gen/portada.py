@@ -50,7 +50,7 @@ HOME['ca']=dict(HOME['es'],title='Badalona Sí – La guia ciutadana de Badalona
  ph='Què busques a Badalona?',ask='Cerca a la guia',go='Cercar',top='El més consultat',
  chips=[('Platges','/playas/',1),('Farmàcia de guàrdia','/salud/#guardia',0),('Metro i tren','/moverse/',0),('Cremada del Dimoni','/agenda/#dimoni',0),('On menjar','/comer-y-beber/',0),('Barris','/barrios/',0)],
  planT='Planifica la visita',plan=[('Badalona en un dia','Mar, romans i barri antic a peu.','/badalona-en-un-dia/'),('Les millors platges','Per a cada pla.','/blog/mejores-playas-badalona/'),('Com arribar','Metro L2, R1 i bus.','/moverse/'),('El temps i el mar','Previsió i aigua.','/el-tiempo/')],
- expT='Explora Badalona',expP='Les pàgines detallades són en castellà.',exp=EXP_CA,
+ expT='Explora Badalona',expP='Tota Badalona, per a visitants i per a veïns.',exp=EXP_CA,
  agT='Properament a Badalona',agA='Tota l’agenda →',ag=[('DES','1-31','Nadal a la plaça de la Vila','Arbre gegant davant la Casa de la Vila',0),('GEN','5','Els Reis arriben per mar','Desembarcament a la platja i Cavalcada',1),('MAI','10','Cremada del Dimoni','Festes de Maig · platja davant la Rambla',0)],
  wxT='El temps a Badalona',wxS='Previsió d’Open-Meteo.',wxA='Previsió completa i estat del mar →',dirT='Els més valorats',dirA='Directori →',blogT='Del blog',blogA='Totes les entrades →',
  jT='Aquesta guia la fem entre tots.',jP='Opina, corregeix i proposa. Revisem cada aportació abans de publicar-la.',
@@ -61,7 +61,7 @@ HOME['en']=dict(HOME['es'],title='Badalona Sí – The local guide to Badalona',
  ph='Search Badalona',ask='Search the guide',go='Search',top='Most viewed',
  chips=[('Beaches','/playas/',1),('Pharmacy on duty','/salud/#guardia',0),('Metro & train','/moverse/',0),('Devil burning','/agenda/#dimoni',0),('Where to eat','/comer-y-beber/',0)],
  planT='Plan your visit',plan=[('Badalona in a day','Sea, Romans and old town on foot.','/badalona-en-un-dia/'),('Best beaches','For every plan.','/blog/mejores-playas-badalona/'),('Getting here','Metro L2, R1 trains and bus.','/moverse/'),('Weather & sea','Forecast and water temperature.','/el-tiempo/')],
- expT='Explore Badalona',expP='Detailed pages are in Spanish; your browser can translate them.',exp=EXP_EN,
+ expT='Explore Badalona',expP='All of Badalona, for visitors and residents.',exp=EXP_EN,
  agT='Coming up in Badalona',agA='Full calendar →',ag=[('DEC','1-31','Christmas in Plaça de la Vila','Giant tree in front of the Town Hall',0),('JAN','5','The Three Kings arrive by sea','Landing on the beach and parade',1),('MAY','10','Burning of the Devil','May festival · beach by La Rambla',0)],
  wxT='Weather in Badalona',wxS='Forecast by Open-Meteo.',wxA='Full forecast and sea →',dirT='Top rated',dirA='Directory →',blogT='From the blog',blogA='All posts →',
  jT='This guide is built together.',jP='Comment, correct and suggest. Every contribution is checked before publishing.',
@@ -75,6 +75,23 @@ def _grp(u):
 _idx=[dict(x,g=_grp(x['u'])) for x in INDEX if not x['u'].startswith('/404')]
 _ij=json.dumps(_idx,ensure_ascii=False,separators=(',',':'))
 open(OUT+'/assets/buscador.json','w').write(_ij)
+def _locu(u,lang):
+    b=u.split('#')[0]
+    if b in I18N_PAGES or b in I18N_EXTRA or (b.startswith('/directorio/') and b!='/directorio/') or b=='/': return '/'+lang+u
+    return u
+for _lg in ('en','ca'):
+    _li=[]
+    _PG={q[0]:q for q in PAGES}
+    for x in _idx:
+        y=dict(x)
+        if x['u'] in _PG:
+            _q=_PG[x['u']];y['t']=strip_i(_t(_q[3],_lg));y['d']=html.unescape(_t(_q[4],_lg))[:110];y['u']=_locu(x['u'],_lg);_li.append(y);continue
+        y['t']=html.unescape(_t(html.escape(x['t'],quote=False),_lg)) if x.get('t') else x.get('t')
+        if x.get('d'): y['d']=html.unescape(_t(html.escape(x['d'],quote=False),_lg))
+        if x.get('s') in FT[_lg]['sec']: y['c']=FT[_lg]['sec'][x['s']][0]
+        if x.get('n'): y['z']=DISTT[_lg][x['n']-1]
+        y['u']=_locu(x['u'],_lg);_li.append(y)
+    open(OUT+'/assets/buscador-'+_lg+'.json','w').write(json.dumps(_li,ensure_ascii=False,separators=(',',':')))
 IDX_V=hashlib.md5(_ij.encode()).hexdigest()[:8]
 
 # Bloque dinámico «Hoy en Badalona» (después de la portada)
@@ -137,10 +154,17 @@ for lang,c in HOME.items():
         extra_head='<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"WebSite","name":"Badalona Sí","url":SITE+HOMES[lang],"inLanguage":lang,"about":{"@type":"City","name":"Badalona","address":{"@type":"PostalAddress","addressLocality":"Badalona","addressRegion":"Barcelona","addressCountry":"ES"},"geo":{"@type":"GeoCoordinates","latitude":41.4485,"longitude":2.2474}}},ensure_ascii=False)+'</script>')
 
 # Página de resultados del buscador (/buscar/?q=...)
-doc('/buscar/','Buscar en la guía | Badalona Sí','Busca entre todos los negocios, barrios, playas, historia y secciones de Badalona Sí.',
-f'''<section class="phead"><div class="w"><div class="crumbs"><a href="/">Inicio</a> › Buscar</div><span class="label">Buscador</span><h1>Buscar en <i>Badalona Sí</i></h1>
+_BS=f'''<section class="phead"><div class="w"><div class="crumbs"><a href="/">Inicio</a> › Buscar</div><span class="label">Buscador</span><h1>Buscar en <i>Badalona Sí</i></h1>
 <p class="lead">{len(BIZ)} negocios, 34 barrios, la historia de la ciudad, playas y todas las secciones de la guía. Escribe un nombre, un tipo de negocio, una calle o un barrio.</p>
 <form class="search big" role="search" action="/buscar/"><input type="search" name="q" autocomplete="off" placeholder="Prueba: hotel, pizza, dentista, playa, museo…" aria-label="Buscar en la guía"><button class="btn" type="submit">Buscar</button></form>
 <div class="sfil" id="sfil"><label>Zona<select name="d"><option value="">Toda Badalona</option>{''.join(f'<option value="{i+1}">{d[1]}</option>' for i,d in enumerate(DIST))}</select></label><label>Categoría<select name="c"><option value="">Todas</option>{''.join(f'<option value="{k}">{v[0]}</option>' for k,v in SEC.items() if k!='farmacia')+'<option value="farmacia">Farmacias</option>'}</select></label><label>Valoración<select name="r"><option value="">Cualquiera</option><option value="4">★ 4 o más</option><option value="4.5">★ 4,5 o más</option></select></label><label>Ordenar<select name="o"><option value="">Relevancia</option><option value="r">Mejor valorados</option><option value="v">Más opiniones</option><option value="g">Cerca de mí</option></select></label><small class="geo"></small></div>
 <div class="results full" aria-live="polite"></div></div></section>
-<div class="w page"><article class="prose"><h2>Consejos para buscar</h2><ul><li>No hace falta poner acentos ni mayúsculas: «bufala» encuentra Bufalà.</li><li>Combina palabras: «pizza centro», «dentista llefia», «hotel playa».</li><li>Funciona en castellano, catalán e inglés: «playa», «platja» o «beach» encuentran lo mismo.</li><li>Filtra por zona, categoría y valoración, u ordena por cercanía con «Cerca de mí» (te pedirá permiso de ubicación).</li><li>Busca por calle: «carrer de mar», «rambla», «francesc layret».</li><li>Usa las flechas del teclado y Enter para abrir un resultado.</li></ul></article><aside class="aside">{ASIDE_STD}</aside></div>''')
+<div class="w page"><article class="prose"><h2>Consejos para buscar</h2><ul><li>No hace falta poner acentos ni mayúsculas: «bufala» encuentra Bufalà.</li><li>Combina palabras: «pizza centro», «dentista llefia», «hotel playa».</li><li>Funciona en castellano, catalán e inglés: «playa», «platja» o «beach» encuentran lo mismo.</li><li>Filtra por zona, categoría y valoración, u ordena por cercanía con «Cerca de mí» (te pedirá permiso de ubicación).</li><li>Busca por calle: «carrer de mar», «rambla», «francesc layret».</li><li>Usa las flechas del teclado y Enter para abrir un resultado.</li></ul></article><aside class="aside">{ASIDE_STD}</aside></div>'''
+doc('/buscar/','Buscar en la guía | Badalona Sí','Busca entre todos los negocios, barrios, playas, historia y secciones de Badalona Sí.',_BS)
+for _lg in ('en','ca'):
+    _b=_BS.replace('action="/buscar/"','action="/'+_lg+'/buscar/"').replace('{ASIDE_STD}',ASIDE_STD)
+    _ls=f'{len(BIZ)} negocios, 34 barrios, la historia de la ciudad, playas y todas las secciones de la guía. Escribe un nombre, un tipo de negocio, una calle o un barrio.'
+    _b=_b.replace(_ls,{'en':f'{len(BIZ)} businesses, 34 neighbourhoods, the city’s history, beaches and every section of the guide. Type a name, a type of business, a street or a neighbourhood.','ca':f'{len(BIZ)} negocis, 34 barris, la història de la ciutat, platges i totes les seccions de la guia. Escriu un nom, un tipus de negoci, un carrer o un barri.'}[_lg])
+    _b=loc_links(tr_html(_b,_lg),_lg)
+    doc('/'+_lg+'/buscar/',_t('Buscar en la guía | Badalona Sí',_lg),_t('Busca entre todos los negocios, barrios, playas, historia y secciones de Badalona Sí.',_lg),_b,lang=_lg)
+

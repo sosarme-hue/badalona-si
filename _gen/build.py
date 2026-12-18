@@ -184,3 +184,8 @@ for n in os.listdir(OUT):
     (shutil.copytree if os.path.isdir(p) else shutil.copy2)(p,os.path.join(ROOT,n))
 shutil.rmtree(os.path.dirname(OUT))
 print('Web generada en',ROOT)
+
+if __name__ == '__main__':
+    # Bloque de enlaces a prevenir.si (seguros y prevención) en las páginas que encajan
+    import sys as _s_pv; _s_pv.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import red_prevenir; red_prevenir.apply('badalona.si', ROOT)
